@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-30",
+  "asked_by": "Tim Petet",
+  "what": "Rolla (TCC 122172) and Saint Robert (TCC 119743), both shot on Cody's Missouri trip, taken off the run sheet (public/verizon.html). Tim, 11/30: \"Rolla and St. Robert are shot. Remove from the site.\"",
+  "how_it_works": "The ids are in the RETIRED table in public/verizon.html, the same mechanism as removals-2026-11-09.json. The rows stay in DATA; the page leaves retired ids out of J, so they are off every list, count, map and plan day. Plan days that named them keep the ids in d.retired. They are also banked in the book as the IDS Completed tab (read 11/30) has them, so their points, History and Score count: the ledger reads banked stops that were taken off the run sheet.",
+  "to_reverse": "Delete the stop's line from RETIRED in public/verizon.html. It comes back to every list, count and map (banked, so it owes no visit); the ids on a plan day's d.retired list can be put back into d.ids. To un-bank it too, put the 'row' object below back in DATA.",
+  "not_touched": "The IDS Master Sheet and QuickBooks: nothing was written to either. The sheet was only read.",
+  "ids_completed_tab_read_11_30": {
+    "2026-4877": "Onsite 11/19/2026, Job Status Invoiced, INV-000154. Notes: Shot 11/19 by Cody - confirmed by Theta card GPS 11/23 (R0013963-980); invoiced INV-000154.",
+    "2026-4576": "Onsite 11/19/2026, Job Status Invoiced, INV-000153. Notes: Shot 11/19 by Cody - confirmed by Tim 11/20; invoiced INV-000153."
+  },
+  "counts": {
+    "removed": 2,
+    "book_before": 181,
+    "book_after": 179
+  },
+  "removed": [
+    {
+      "id": "2026-4877",
+      "name": "TCC 122172 - Rolla, MO",
+      "book_status_at_removal": "Open",
+      "pts": 100,
+      "removed_on": "2026-11-30",
+      "row": {
+        "id": "2026-4877",
+        "n": "TCC 122172 - Rolla, MO",
+        "a": "201 S Bishop Ave Ste A",
+        "c": "Rolla",
+        "s": "MO",
+        "cl": "TCC",
+        "ch": "Verizon",
+        "p": 100,
+        "lat": 37.94127,
+        "lon": -91.77682,
+        "o": 10,
+        "x": 19,
+        "v": 0,
+        "hs": "TCC brand default · store hours assumed 10–7 (none on the sheet)",
+        "r": "Central MO",
+        "st": "Open",
+        "sv": 0.9,
+        "wo": "",
+        "site": "122172",
+        "dt": "",
+        "inv": ""
+      }
+    },
+    {
+      "id": "2026-4576",
+      "name": "TCC 119743 - Saint Robert, MO",
+      "book_status_at_removal": "Open",
+      "pts": 100,
+      "removed_on": "2026-11-30",
+      "row": {
+        "id": "2026-4576",
+        "n": "TCC 119743 - Saint Robert, MO",
+        "a": "658 Missouri Ave Ste 6",
+        "c": "Saint Robert",
+        "s": "MO",
+        "cl": "TCC",
+        "ch": "Verizon",
+        "p": 100,
+        "lat": 37.828,
+        "lon": -92.176,
+        "o": 10,
+        "x": 19,
+        "v": 0,
+        "hs": "TCC brand default · store hours assumed 10–7 (none on the sheet)",
+        "r": "Central MO",
+        "st": "Open",
+        "sv": 0.9,
+        "wo": "",
+        "site": "119743",
+        "dt": "",
+        "inv": ""
+      }
+    }
+  ],
+  "also_seen": "The same Completed-tab read has Sullivan (2026-6841, 11/18, INV-000153), Houston (2026-7036), Mountain Grove (2026-5941) and West Plains (2026-8615) (all 11/19, INV-000153) shot and invoiced as well. Tim named only Rolla and Saint Robert, so those four were left exactly as they were."
+}
