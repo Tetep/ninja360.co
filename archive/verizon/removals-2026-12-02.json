@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-02",
+  "asked_by": "Tim Petet",
+  "what": "Sullivan (Russell 131454), shot on Cody's Missouri trip, taken off the run sheet (public/verizon.html). Tim, 12/2: \"these are not shot. Houston, Mountain Grove or West Plains / Sullivan is though\".",
+  "how_it_works": "The id is in the RETIRED table in public/verizon.html, the same mechanism as removals-2026-11-09.json and removals-2026-11-30.json. The row stays in DATA; the page leaves retired ids out of J, so it is off every list, count, map and plan day. Plan days that named it keep the id in d.retired. It is also banked in the book as the IDS Completed tab (read 12/2) has it, so its points, History and Score count: the ledger reads banked stops that were taken off the run sheet.",
+  "to_reverse": "Delete the stop's line from RETIRED in public/verizon.html. It comes back to every list, count and map (banked, so it owes no visit). To un-bank it too, put the 'row' object below back in DATA.",
+  "not_touched": "The IDS Master Sheet and QuickBooks: nothing was written to either. They were only read.",
+  "ids_completed_tab_read_12_2": {
+    "2026-6841": "Onsite 11/18/2026, Job Status Invoiced, INV-000153. Notes: Shot 11/18 by Cody - confirmed by Tim 11/20; invoiced INV-000153."
+  },
+  "counts": {
+    "removed": 1,
+    "book_before": 179,
+    "book_after": 178
+  },
+  "removed": [
+    {
+      "id": "2026-6841",
+      "name": "Russell 131454 - Sullivan, MO",
+      "book_status_at_removal": "Open",
+      "pts": 100,
+      "removed_on": "2026-12-02",
+      "row": {
+        "id": "2026-6841",
+        "n": "Russell 131454 - Sullivan, MO",
+        "a": "825 Highway Af",
+        "c": "Sullivan",
+        "s": "MO",
+        "cl": "Russell Cellular",
+        "ch": "Verizon",
+        "p": 100,
+        "lat": 38.208,
+        "lon": -91.161,
+        "o": 9,
+        "x": 19,
+        "v": 0,
+        "hs": "Russell Cellular brand default",
+        "r": "St. Louis Metro",
+        "st": "Open",
+        "sv": 0.9,
+        "wo": "",
+        "site": "131454",
+        "dt": "",
+        "inv": ""
+      }
+    }
+  ],
+  "flagged_not_changed": {
+    "stops": [
+      "2026-7036 Russell 102765 Houston, MO",
+      "2026-5941 Russell 102757 Mountain Grove, MO",
+      "2026-8615 Cellular Sales 108861 West Plains, MO"
+    ],
+    "what_tim_said": "Not shot.",
+    "what_the_sources_say": "The IDS Completed tab (read 12/2) has all three shot 11/19 by Cody - confirmed by Tim 11/20, Invoiced, INV-000153. QuickBooks INV-000153 (11/20, unpaid) carries a 100 line for each of them.",
+    "what_was_done": "Nothing. They stay Open on the run sheet and in Left to shoot. IDS and QuickBooks were not touched; the sheet and the invoice are Tim's and IDS's to correct."
+  }
+}
