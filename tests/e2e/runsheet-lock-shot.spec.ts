@@ -38,7 +38,7 @@ const MIG = {
   cameron0915: 1, lincoln0925: 1, notshot98172: 1, shoot98172: 1, notsun98172: 1, notshot4049: 1,
   plan1007: 1, vehicle1007: 1, run1008: 1, run1013: 1, run1016: 1, run1020: 1,
   pastruns0926: 12, logmi0926: 1, logmi1006: 1, manhattan0910: 1, manhattan0909: 1, planlock0923: 1, sheetdates1003: 1, sync1021: 1, stl1027: 1, stl1029: 2,
-  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1,
+  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1,
 };
 const migBut = (...skip: string[]) => Object.fromEntries(Object.entries(MIG).filter(([k]) => !skip.includes(k)));
 
@@ -1135,7 +1135,8 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     // the follow-up section: the two that still need work, in Tim's words
     const fu = page.locator('#followUp');
     await expect(fu).toBeVisible();
-    await expect(fu.locator('.furow')).toHaveCount(2);
+    await expect(fu.locator('.furow')).toHaveCount(3);   // and McPherson since 12/7: no VDS uploaded (Verizon Feedback tab)
+    await expect(fu).toContainText('No VDS uploaded to the assignment');
     await expect(fu).toContainText('TCC 74630 - Lawrence, KS');
     await expect(fu).toContainText('Lawrence may need a go-back');
     await expect(fu).toContainText('Victra 118416 - Newton, KS');
@@ -1337,6 +1338,40 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(errors, 'no page errors with the eleven in the saved state').toEqual([]);
   });
 
+  // ── 12/7: the final leg — the book follows the IDS sheet read today ─────────────────────────────────────────────────────────
+  test('final leg (12/7): Bolivar CS is banked on Tim’s 12/2 and stays on the sheet; the IDS tab knows INV-000155 and lists only where Tim’s day differs', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-07T18:00:00Z'));
+    await open(page, state({ mig: migBut('shot1204', 'shot1207') }));
+    expect(await ev(page, 'JSON.stringify([lockOf("' + BOLIVAR + '").d,lockOf("' + BOLIVAR + '").by,J.some(j=>j.id==="' + BOLIVAR + '"),BY["' + BOLIVAR + '"].inv])')).toBe('["2026-12-02","tim",true,"INV-000155"]');
+    expect(await ev(page, 'counters().openJobs.length'), 'the fixture’s 19 left, less Bolivar CS').toBe(18);
+    // the IDS tab: agreeing days are not asked again; Tim's day against the sheet's is a fix; the three on INV-000153 are a fix, never a new completion
+    const fixes = JSON.parse(await ev(page, 'JSON.stringify(datesToReport().filter(l=>IDS_1207.some(r=>r[0]===l.id)).map(l=>[l.id,l.d,(idsSent()[l.id]||{}).d||""]).sort())'));
+    expect(fixes).toEqual([
+      ['2026-5511', '2026-12-03', '2026-12-02'], ['2026-5941', '2026-12-02', '2026-11-19'], ['2026-6230', '2026-12-02', '2026-12-03'], ['2026-6322', '2026-12-03', '2026-12-01'],
+      ['2026-6607', '2026-12-02', '2026-12-03'], ['2026-7036', '2026-12-02', '2026-11-19'], ['2026-7301', '2026-12-01', '2026-12-02'], ['2026-8615', '2026-12-02', '2026-11-19']]);
+    expect(await ev(page, 'idsUpdateText()')).not.toContain('COMPLETED — WEDNESDAY 12/2');
+    // the go-backs read 12/7: Kearney and Butler from the Missing Imagery tab; McPherson on the follow-up card
+    expect(await ev(page, 'JSON.stringify([GOBACKS.asOf,GOBACK("2026-5740"),GOBACK("2026-8299"),followRows().some(j=>j.id==="2026-7983")])')).toBe('["2026-12-07",true,true,true]');
+  });
+
+  test('final leg (12/7): Priority 1 loads the ten left to shoot over three days, Priority 2 the go-backs; nothing is locked', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-07T18:00:00Z'));
+    await open(page, state({ days: [day({ date: '2026-12-21', ids: [BOLIVAR] })], activeDate: '2026-12-21' }));
+    await expect(page.locator('[data-run="final-p1"]')).toBeVisible();
+    await expect(page.locator('[data-run="final-p2"]')).toBeVisible();
+    await page.locator('[data-run="final-p1"]').click();
+    const p1 = JSON.parse(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date>="2026-12-08"&&d.date<="2026-12-10").map(d=>[d.date,d.ids.length,!!d.locked]))'));
+    expect(p1).toEqual([['2026-12-08', 5, false], ['2026-12-09', 5, false], ['2026-12-10', 2, false]]);
+    const left = JSON.parse(await ev(page, 'JSON.stringify(counters().openJobs.filter(j=>j.ch==="Verizon").map(j=>j.id))'));
+    const planned = JSON.parse(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date>="2026-12-08"&&d.date<="2026-12-10").flatMap(d=>d.ids))'));
+    for (const id of ['2026-4622', '2026-6970', '2026-5006', '2026-5855', '2026-8272', '2026-5804', '2026-8820', '2026-8161', '2026-7681', '2026-7168'])
+      expect(planned, id + ' is on Priority 1').toContain(id);
+    expect(left.length).toBeGreaterThan(0);
+    await page.locator('[data-run="final-p2"]').click();
+    expect(await ev(page, 'S.days.filter(d=>d.date>="2026-12-11"&&d.date<="2026-12-16").reduce((t,d)=>t+d.ids.length,0)')).toBe(16);
+    expect(await ev(page, 'S.days.find(d=>d.date==="2026-12-21").ids.join()'), 'a day outside the runs stays as it was').toBe(BOLIVAR);
+  });
+
   // ── 11/10: the book is synced to the IDS Completed tab and to QuickBooks ─────────────────────────────────────────────
   // Tim: "OK, sync". The baked book had last been read from the sheet on 10/22. Missing or on field locks only: the STL run (10/27-29), the
   // weekend's eight. Stale: three 10/20 stops still named INV-000143 to 145, which QuickBooks voided and replaced with INV-000146.
@@ -1492,8 +1527,8 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await page.getByRole('button', { name: 'Go Backs' }).click();
     const chip = (k: string) => page.locator('#s-gobacks [data-gpf="' + k + '"]');
     await expect(chip('out')).toHaveAttribute('aria-pressed', 'true');
-    await expect(gpCards(page)).toHaveCount(14);
-    await expect(page.locator('#gpList .gppill.out')).toHaveCount(14);
+    await expect(gpCards(page)).toHaveCount(16);   // 14 Outstanding, and Kearney and Butler from the Missing Imagery tab (12/7)
+    await expect(page.locator('#gpList .gppill.out')).toHaveCount(16);
     const lawrence = page.locator('.gpcard[data-gp="' + LAWRENCE_132065 + '"]');
     await expect(lawrence).toContainText('TCC 132065 - Lawrence, KS');
     await expect(lawrence).toContainText('Missed the Sidewalk sign');
@@ -1506,15 +1541,15 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await chip('none').click();
     await expect(gpCards(page)).toHaveCount(3);
     await chip('all').click();
-    await expect(gpCards(page)).toHaveCount(18);
+    await expect(gpCards(page)).toHaveCount(20);
     await chip('out').click();
-    await expect(gpCards(page)).toHaveCount(14);
+    await expect(gpCards(page)).toHaveCount(16);   // 14 Outstanding, and Kearney and Butler from the Missing Imagery tab (12/7)
     // closing and opening again lands back on Outstanding
     await chip('all').click();
     await page.locator('#gpBack').click();
     await page.getByRole('button', { name: 'Go Backs' }).click();
     await expect(chip('out')).toHaveAttribute('aria-pressed', 'true');
-    await expect(gpCards(page)).toHaveCount(14);
+    await expect(gpCards(page)).toHaveCount(16);   // 14 Outstanding, and Kearney and Butler from the Missing Imagery tab (12/7)
   });
 
   test('Go Backs: a return visit shows as scheduled only when the stop itself is on a plan day that has not passed', async ({ page }) => {
@@ -1544,8 +1579,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await expect(issues).toContainText('return trip needed');
     await expect(issues).toContainText('TCC 132065 - Lawrence, KS');
     await expect(issues).toContainText('A different store from TCC 74630 - Lawrence, KS');
-    await expect(issues).toContainText('TCC 133817 - Moberly, MO');                // Outstanding here, the run sheet has no go-back for it
-    await expect(issues).toContainText('The run sheet shows no go-back owed here');
+    await expect(issues).not.toContainText('TCC 133817 - Moberly, MO');            // 12/7: the run sheet carries Moberly's go-back now (interior VDS), so it agrees with the sheet
     await expect(issues).toContainText('Wireless Zone 125062 - Granite City, IL');
     await expect(issues).toContainText('No return trip needed');
     await expect(issues).toContainText('TCC 118085 - Collinsville, IL');
@@ -1578,7 +1612,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   test('Go Backs: a link made for the page opens it, and an ordinary link does not', async ({ page }) => {
     await open(page, state(), '#s-gobacks', ROUTE + '?page=gobacks');
     await expect(page.locator('#s-gobacks h2')).toHaveText('Go Backs');
-    await expect(gpCards(page)).toHaveCount(14);
+    await expect(gpCards(page)).toHaveCount(16);   // 14 Outstanding, and Kearney and Butler from the Missing Imagery tab (12/7)
     const p2 = await page.context().newPage();
     await p2.goto(ROUTE, { waitUntil: 'domcontentloaded' });
     await expect(p2.locator('#s-plan')).toBeVisible();
@@ -1603,56 +1637,8 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   });
 });
 
-// ---------------------------------------------------------------------------------------------------------------------
-// POTENTIAL stores — 41 Verizon-agent stores from Tim's email of Fri 11/13 (southern Illinois, southwest Indiana). They are a
-// teal-blue map layer and nothing else: not in the book, so no points, no route, no invoice, no count. The rows below are the
-// email's own text; the app's table has to match them exactly, in order.
-// ---------------------------------------------------------------------------------------------------------------------
-const EMAIL_ROWS = `TCC|80617|3373 S Us Highway 41|Terre Haute|IN
-Verizon|74614|2902 1/2 W Deyoung St|Marion|IL
-TCC|75214|2001 N Green River Rd|Evansville|IN
-Verizon|74613|1230 E Main St Space 25|Carbondale|IL
-TCC|120420|402 N Commercial St|Harrisburg|IL
-Wireless Zone|130544|1125 State St|Lawrenceville|IL
-Victra|77393|1501 Willow St|Vincennes|IN
-TCC|76777|2339 S State Road 46|Terre Haute|IN
-TCC|94127|1017 Commerce Dr|Fairfield|IL
-Wireless Zone|130823|935 N Route 49|Casey|IL
-TCC|75160|34 Southtowne Shopping Center|Du Quoin|IL
-Russell Cellular|125748|808 Lehman Dr|Chester|IL
-Russell Cellular|125746|1418 Sparta Centre Dr|Sparta|IL
-BeMobile|94037|2128 N Main St|Princeton|IL
-TCC|76778|5000 W Lloyd Expy|Evansville|IN
-TCC|120419|1340 Il Highway 1 Ste G|Carmi|IL
-Gee Papa Ent, Inc DBA Team Wireless|130494|541 N West St|Olney|IL
-TCC|81341|2709 W Broadway St Ste B|Princeton|IN
-TCC|75159|109 N Central St|Benton|IL
-Gee Papa Ent, Inc DBA Team Wireless|130496|812 E Main St|Robinson|IL
-Russell Cellular|130937|110 S Henrietta St|Effingham|IL
-TCC|76772|2603 Hart Street|Vincennes|IN
-Wireless Zone|76244|900 E Fayette Ave.|Effingham|IL
-Victra|109238|125 Leigh Ste A|Anna|IL
-TCC|75164|1445B West Whittaker|Salem|IL
-TCC|142228|4201 Broadway St Ste B|Mount Vernon|IL
-Wireless Zone|91609|1304 Thelma Keller Ave.|Effingham|IL
-TCC|75166|1144 W Mccord St|Centralia|IL
-Cellular Sales of Knoxville|130459|1452 Fort Harrison Rd|Terre Haute|IN
-TCC|130377|1323 E Hackberry St Unit 101|Salem|IN
-Wireless Zone|129473|1201 E. 5Th St|Metropolis|IL
-Russell Cellular|110134|301 Mattes Ave. Ste 307|Vandalia|IL
-Russell Cellular|125745|252 South Mill St|Nashville|IL
-TCC|81319|1230 N. Baldwin Avenue|Marion|IN
-TCC|110361|939 N Burkhardt Rd Ste C|Evansville|IN
-TCC|75158|230 E 9Th St|Mount Carmel|IL
-Gee Papa Ent, Inc DBA Team Wireless|130488|1304 N Michigan Ave|Marshall|IL
-TCC|75162|1190 Franklin St|Carlyle|IL
-TCC|95393|8300 Bell Oaks Drive Ste C|Newburgh|IN
-Wireless Zone|127937|118 W Washington St|Newton|IL
-Wireless Zone|127338|1480 N Worthey St|Flora|IL`.split('\n');
-
 const HOME_CITY = 'Gladstone, MO';                 // Option B: no street on the public page
 const GLADSTONE = [39.2039, -94.5547];            // the neutral route origin (Gladstone centroid)
-const TEAL = 'rgb(10, 157, 181)';   // #0A9DB5 — the POTENTIAL pins
 // Leaflet comes from its CDN. A machine that cannot reach the CDN points LEAFLET_JS at a local copy of leaflet.js (npm pack leaflet@1.9.4).
 const LEAFLET_JS = process.env.LEAFLET_JS || '';
 async function openMap(page: Page, seed: Record<string, unknown>) {
@@ -1664,156 +1650,16 @@ async function openMap(page: Page, seed: Record<string, unknown>) {
   await expect(page.locator('#lmap .leaflet-tile-pane')).toHaveCount(1);
 }
 const ev = (page: Page, code: string) => page.evaluate(c => (window as any).eval(c), code);
-// the container pixel of a POTENTIAL store on the map, as page coordinates — what a thumb would touch
-const potPoint = (page: Page, id: string, above = 20) => page.evaluate(([i, a]) => {
-  const G: any = window, p = G.eval('PBY[' + JSON.stringify(i) + ']'), q = G.eval('LMAP').latLngToContainerPoint(p.ll), b = document.querySelector('#lmap')!.getBoundingClientRect();
-  return { x: b.left + q.x, y: b.top + q.y - (a as number) };
-}, [id, above] as const);
-
-test.describe('run sheet — POTENTIAL stores: teal pins on the map, apart from the book', () => {
-  test('the 41 stores are exactly the email, none is a job, and nothing counts them', async ({ page }) => {
-    await open(page, state());
-    expect(await ev(page, "POTENTIAL.map(p=>[p.cl,p.site,p.a,p.c,p.s].join('|'))")).toEqual(EMAIL_ROWS);
-    expect(await ev(page, 'new Set(POTENTIAL.map(p=>p.id)).size')).toBe(41);
-    expect(await ev(page, "POTENTIAL.reduce((m,p)=>(m[p.s]=(m[p.s]||0)+1,m),{})")).toEqual({ IL: 29, IN: 12 });
-    // the dealer reads short on the pin and the sheet; the legal name rides along
-    expect(await ev(page, "POTENTIAL.filter(p=>p.dl==='Team Wireless').map(p=>p.cl)")).toEqual(Array(3).fill('Gee Papa Ent, Inc DBA Team Wireless'));
-    // not a job: not in the book, not in J / BY, and no store number or address of theirs is in it either
-    expect(await ev(page, 'POTENTIAL.filter(p=>BY[p.id]||J.some(j=>String(j.site)===p.site)||DATA.jobs.some(j=>String(j.site)===p.site)).length')).toBe(0);
-    expect(await ev(page, 'J.length===DATA.jobs.filter(j=>!RETIRED[j.id]).length')).toBe(true);
-    // every one starts at its town's centre, inside the two states, until the app places the address
-    expect(await ev(page, 'POTENTIAL.every(p=>p.geo===0&&p.ll[0]>36.9&&p.ll[0]<41.8&&p.ll[1]>-91.6&&p.ll[1]<-85.0)')).toBe(true);
-    // hiding or showing the layer moves no number on the sheet
-    const before = await page.locator('#counters').innerText();
-    await page.locator('#potTog').click();
-    await page.locator('#potTog').click();
-    expect(await page.locator('#counters').innerText()).toBe(before);
-  });
-
-  test('the legend names POTENTIAL, the list opens to 41 rows, and a row opens the store', async ({ page }) => {
-    await open(page, state());
-    const leg = page.locator('#potLeg');
-    await expect(leg).toContainText('POTENTIAL');
-    await expect(leg).toContainText('not on the run sheet');
-    await expect(leg).toContainText('41 stores');
-    await expect(leg.locator('i')).toHaveCSS('background-color', TEAL);
-    await expect(page.locator('#potTog')).toHaveText('Hide');
-    await expect(page.locator('#potFit')).toBeEnabled();
-    await expect(page.locator('#potList summary')).toContainText('The 41 POTENTIAL stores');
-    await expect(page.locator('#potList summary')).toContainText('29 IL · 12 IN');
-    await expect(page.locator('#potList')).not.toHaveAttribute('open', '');
-    await page.locator('#potList summary').click();
-    await expect(page.locator('#potList [data-pot]')).toHaveCount(41);
-    await expect(page.locator('#potList [data-pot]').first()).toContainText('Victra 109238');   // Illinois first, then by town: Anna
-    await expect(page.locator('#potList [data-pot]').first()).toContainText('Anna, IL');
-    for (const width of [320, 360, 390]) {
-      await page.setViewportSize({ width, height: 800 });
-      await noSidewaysScroll(page, 'Plan tab with the POTENTIAL list open at ' + width);
-    }
-    await page.locator('#potList [data-pot]').first().click();
-    const sheet = page.locator('.sheet');
-    await expect(sheet).toContainText('POTENTIAL · Victra 109238');
-    await expect(sheet).toContainText('125 Leigh Ste A, Anna, IL');
-    await expect(sheet).toContainText('not on the run sheet yet');
-    await expect(sheet).toContainText('No points, no route and no invoice');
-    await expect(sheet.locator('a.pdir')).toHaveAttribute('href', /destination=125%20Leigh%20Ste%20A%2C%20Anna%2C%20IL$/);
-    // the sheet sits on top of the page and the page still fits
-    await noSidewaysScroll(page, 'the POTENTIAL sheet');
-  });
-
-  test('teal pins, one per place, with a count where a town has several; the map still opens on the route', async ({ page }) => {
-    await openMap(page, state());
-    // the opening frame is today's route (Bolivar and Perryville, MO) — the potential stores do not pull it east
-    expect(await ev(page, 'LMAP.getBounds().contains(BASE)')).toBe(true);
-    expect(await ev(page, "LMAP.getBounds().contains(PBY['pot:80617'].ll)")).toBe(false);
-    await page.locator('#potFit').click();
-    expect(await ev(page, "[...POTENTIAL.map(p=>p.ll)].every(ll=>LMAP.getBounds().contains(ll))&&LMAP.getBounds().contains(BASE)")).toBe(true);
-    // 41 stores in 34 towns: 34 pins, all teal
-    const pins = page.locator('#lmap .leaflet-marker-icon.pot');
-    await expect(pins).toHaveCount(34);
-    const colours = await pins.evaluateAll(els => els.map(e => { const d = e.querySelector('.ndot, .npin .head') as HTMLElement; return getComputedStyle(d).backgroundImage; }));
-    expect(colours.every(c => c.includes('rgb(10, 157, 181)'))).toBe(true);
-    // zoom to Effingham (three stores) — a teardrop with a 3 on it, teal head and tail
-    await ev(page, "LMAP.setView(PBY['pot:76244'].ll,12,{animate:false})");
-    const eff = page.locator('#lmap .leaflet-marker-icon.pot:has(.nbadge .pn)').filter({ hasText: '3' });
-    await expect(eff.locator('.npin .head')).toHaveCount(3);   // Effingham, Evansville and Terre Haute all hold three
-    expect(await eff.first().locator('.npin .head').evaluate(e => getComputedStyle(e).backgroundImage)).toContain(TEAL);
-    expect(await eff.first().locator('.npin .tail').evaluate(e => getComputedStyle(e).backgroundImage)).toContain(TEAL);
-    // the book's own pins are unchanged: still brand colours, never teal
-    const jobs = page.locator('#lmap .leaflet-marker-icon.npx:not(.pot)');
-    expect(await jobs.count()).toBeGreaterThan(0);
-    expect(await jobs.evaluateAll(els => els.some(e => { const d = e.querySelector('.head, .ndot') as HTMLElement | null; return !!d && getComputedStyle(d).backgroundImage.includes('rgb(10, 157, 181)'); }))).toBe(false);
-  });
-
-  test('tapping a pin opens the store; a town with three stores opens all three', async ({ page }) => {
-    await openMap(page, state());
-    await page.locator('#potFit').click();
-    await ev(page, "LMAP.setView(PBY['pot:76244'].ll,12,{animate:false})");
-    await page.locator('#lmap').scrollIntoViewIfNeeded();
-    const pt = await potPoint(page, 'pot:76244');
-    await page.mouse.click(pt.x, pt.y);
-    const sheet = page.locator('.sheet');
-    await expect(sheet).toContainText('POTENTIAL · Effingham, IL');
-    await expect(sheet).toContainText('3 stores here');
-    for (const t of ['Russell Cellular 130937', 'Wireless Zone 76244', 'Wireless Zone 91609', '110 S Henrietta St, Effingham, IL', '900 E Fayette Ave., Effingham, IL', '1304 Thelma Keller Ave., Effingham, IL'])
-      await expect(sheet).toContainText(t);
-    // "Show on map" closes the sheet and centres that store
-    await sheet.getByRole('button', { name: 'Show on map' }).first().click();
-    await expect(page.locator('.sheet')).toHaveCount(0);
-    expect(await ev(page, "(()=>{const c=LMAP.getCenter(),p=PBY['pot:130937'].ll; return Math.abs(c.lat-p[0])<1e-3&&Math.abs(c.lng-p[1])<1e-3})()")).toBe(true);
-    expect(await ev(page, 'LMAP.getZoom()')).toBe(12);   // the address has not been placed yet, so it stops at the town, not the door
-  });
-
-  test('Hide takes the layer off the map, Show brings it back, and the choice stays on this device', async ({ page }) => {
-    await openMap(page, state());
-    await page.locator('#potFit').click();
-    await expect(page.locator('#lmap .leaflet-marker-icon.pot')).toHaveCount(34);
-    await page.locator('#potTog').click();
-    await expect(page.locator('#potTog')).toHaveText('Show');
-    await expect(page.locator('#potFit')).toBeDisabled();
+test.describe('run sheet — the map: home base, and no POTENTIAL stores (12/7)', () => {
+  // Tim, 12/7: "Remove all the Illinois Possible Shots. We decided against them." The 41 stores are out of the table (archive/verizon/potential-removed-2026-12-07.json).
+  test('the POTENTIAL stores are gone: no legend, no list, no pins, and a saved geocode for one leaves the state', async ({ page }) => {
+    await openMap(page, state({ geo: { 'pot:80617': [39.4, -87.4] } }));
+    expect(await ev(page, 'POTENTIAL.length')).toBe(0);
+    await expect(page.locator('#potLeg')).toHaveCount(0);
+    await expect(page.locator('#potList')).toHaveCount(0);
     await expect(page.locator('#lmap .leaflet-marker-icon.pot')).toHaveCount(0);
-    expect(await page.evaluate(() => localStorage.getItem('ninja360-potential-view'))).toBe('off');
-    expect(JSON.stringify(await saved(page))).not.toContain('ninja360-potential-view');   // a view setting: not in the synced state
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#potTog')).toHaveText('Show');
-    await expect(page.locator('#lmap .leaflet-marker-icon.pot')).toHaveCount(0);
-    await page.locator('#potTog').click();
-    await expect(page.locator('#potTog')).toHaveText('Hide');
-    await page.locator('#potFit').click();
-    await expect(page.locator('#lmap .leaflet-marker-icon.pot')).toHaveCount(34);
-  });
-
-  test('the app places each store at its street address, once, and drops an answer from the wrong place', async ({ page }) => {
-    await open(page, state());
-    const pot = await ev(page, 'POTENTIAL.map(p=>p.id)') as string[];
-    const jobsToPlace = await ev(page, 'J.filter(j=>j.geo===0).map(j=>j.id)') as string[];
-    const asked: string[] = [];
-    await page.route(/nominatim\.openstreetmap\.org/, r => {
-      const q = decodeURIComponent(new URL(r.request().url()).searchParams.get('q') || ''); asked.push(q);
-      const hit = (lat: number, lon: number) => r.fulfill({ json: [{ lat: String(lat), lon: String(lon), place_rank: 30 }] });
-      if (/^935 N Route 49, Casey, IL/.test(q)) return hit(39.3005, -87.9911);
-      if (q === '1340 Il Highway 1 Ste G, Carmi, IL') return r.fulfill({ json: [] });          // the suite defeats the geocoder…
-      if (q === '1340 Il Highway 1, Carmi, IL') return hit(38.085, -88.17);                    // …so it is asked again without it
-      if (/^118 W Washington St, Newton, IL/.test(q)) return hit(30.84, -93.75);              // a Newton, Texas — 800 miles off
-      return r.fulfill({ json: [] });
-    });
-    // the book's rows, the house and every store but three are already placed, so only those three are looked up
-    const leave = new Set(['pot:130823', 'pot:120419', 'pot:127937']);
-    const geo: Record<string, unknown> = { 'place:crane': [36.9, -93.57] };
-    jobsToPlace.forEach(id => { geo[id] = [38.9, -92.3]; });
-    pot.filter(id => !leave.has(id)).forEach(id => { geo[id] = [38.5, -89.0]; });
-    await page.evaluate(([k, v]) => localStorage.setItem(k as string, JSON.stringify(v)), [LSKEY, state({ geo })] as const);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect.poll(async () => { const g = (await saved(page)).geo || {}; return ['pot:130823', 'pot:120419'].every(k => g[k]); }, { timeout: 20_000 }).toBe(true);
-    const g = (await saved(page)).geo;
-    expect(g['pot:130823']).toEqual([39.3005, -87.9911]);
-    expect(g['pot:120419']).toEqual([38.085, -88.17]);
-    expect(g['pot:127937'], 'the Texas answer is dropped, so Newton stays at its town centre to be tried again').toBeUndefined();
-    expect(await ev(page, "PBY['pot:130823'].geo")).toBe(1);
-    expect(await ev(page, "PBY['pot:127937'].geo")).toBe(0);
-    expect(await ev(page, "PBY['pot:80617'].ll")).toEqual([38.5, -89.0]);                    // a placed one comes back from the saved state
-    expect(asked.filter(q => /Carmi/.test(q))).toEqual(['1340 Il Highway 1 Ste G, Carmi, IL', '1340 Il Highway 1, Carmi, IL']);
-    expect(asked.filter(q => /Casey/.test(q))).toHaveLength(1);
+    expect(await ev(page, 'Object.keys(S.geo).some(k=>k.startsWith("pot:"))')).toBe(false);
+    expect(await ev(page, 'LMAP.getBounds().contains(BASE)'), 'the map still opens on the route').toBe(true);
   });
 
   test('home base: city only, at the Gladstone centroid — never geocoded, and a saved house fix is dropped from the state', async ({ page }) => {

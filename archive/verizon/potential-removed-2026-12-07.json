@@ -1,0 +1,424 @@
+{
+  "date": "2026-12-07",
+  "asked_by": "Tim Petet",
+  "what": "The POTENTIAL map layer emptied: the 41 Verizon-agent stores from Tim's email of Fri 11/13 (southern Illinois, southwest Indiana). Tim, 12/7: \"Remove all the Illinois Possible Shots. We decided against them.\"",
+  "how_it_works": "POTENTIAL in public/verizon.html is an empty table; the layer code draws nothing, the legend and the list do not show, and a saved geocode for one of these stores (S.geo['pot:<site>']) leaves the saved state. They were never in the book: no points, no route, no invoice.",
+  "to_reverse": "Put the rows below back into POTENTIAL ([dealer, client, site, address, city, state, lat, lon]).",
+  "counts": {
+    "removed": 41,
+    "IL": 29,
+    "IN": 12
+  },
+  "stores": [
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "80617",
+      "address": "3373 S Us Highway 41",
+      "city": "Terre Haute",
+      "state": "IN",
+      "lat": 39.4667,
+      "lon": -87.4139
+    },
+    {
+      "dealer": "Verizon",
+      "client": "Verizon",
+      "site": "74614",
+      "address": "2902 1/2 W Deyoung St",
+      "city": "Marion",
+      "state": "IL",
+      "lat": 37.7306,
+      "lon": -88.9331
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "75214",
+      "address": "2001 N Green River Rd",
+      "city": "Evansville",
+      "state": "IN",
+      "lat": 37.9716,
+      "lon": -87.5711
+    },
+    {
+      "dealer": "Verizon",
+      "client": "Verizon",
+      "site": "74613",
+      "address": "1230 E Main St Space 25",
+      "city": "Carbondale",
+      "state": "IL",
+      "lat": 37.7273,
+      "lon": -89.2168
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "120420",
+      "address": "402 N Commercial St",
+      "city": "Harrisburg",
+      "state": "IL",
+      "lat": 37.7384,
+      "lon": -88.5406
+    },
+    {
+      "dealer": "Wireless Zone",
+      "client": "Wireless Zone",
+      "site": "130544",
+      "address": "1125 State St",
+      "city": "Lawrenceville",
+      "state": "IL",
+      "lat": 38.7295,
+      "lon": -87.6803
+    },
+    {
+      "dealer": "Victra",
+      "client": "Victra",
+      "site": "77393",
+      "address": "1501 Willow St",
+      "city": "Vincennes",
+      "state": "IN",
+      "lat": 38.6773,
+      "lon": -87.5286
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "76777",
+      "address": "2339 S State Road 46",
+      "city": "Terre Haute",
+      "state": "IN",
+      "lat": 39.4667,
+      "lon": -87.4139
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "94127",
+      "address": "1017 Commerce Dr",
+      "city": "Fairfield",
+      "state": "IL",
+      "lat": 38.3784,
+      "lon": -88.36
+    },
+    {
+      "dealer": "Wireless Zone",
+      "client": "Wireless Zone",
+      "site": "130823",
+      "address": "935 N Route 49",
+      "city": "Casey",
+      "state": "IL",
+      "lat": 39.2989,
+      "lon": -87.9928
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "75160",
+      "address": "34 Southtowne Shopping Center",
+      "city": "Du Quoin",
+      "state": "IL",
+      "lat": 38.0112,
+      "lon": -89.2362
+    },
+    {
+      "dealer": "Russell Cellular",
+      "client": "Russell Cellular",
+      "site": "125748",
+      "address": "808 Lehman Dr",
+      "city": "Chester",
+      "state": "IL",
+      "lat": 37.9142,
+      "lon": -89.8221
+    },
+    {
+      "dealer": "Russell Cellular",
+      "client": "Russell Cellular",
+      "site": "125746",
+      "address": "1418 Sparta Centre Dr",
+      "city": "Sparta",
+      "state": "IL",
+      "lat": 38.1231,
+      "lon": -89.7021
+    },
+    {
+      "dealer": "BeMobile",
+      "client": "BeMobile",
+      "site": "94037",
+      "address": "2128 N Main St",
+      "city": "Princeton",
+      "state": "IL",
+      "lat": 41.3684,
+      "lon": -89.4651
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "76778",
+      "address": "5000 W Lloyd Expy",
+      "city": "Evansville",
+      "state": "IN",
+      "lat": 37.9716,
+      "lon": -87.5711
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "120419",
+      "address": "1340 Il Highway 1 Ste G",
+      "city": "Carmi",
+      "state": "IL",
+      "lat": 38.0906,
+      "lon": -88.1584
+    },
+    {
+      "dealer": "Team Wireless",
+      "client": "Gee Papa Ent, Inc DBA Team Wireless",
+      "site": "130494",
+      "address": "541 N West St",
+      "city": "Olney",
+      "state": "IL",
+      "lat": 38.7298,
+      "lon": -88.0853
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "81341",
+      "address": "2709 W Broadway St Ste B",
+      "city": "Princeton",
+      "state": "IN",
+      "lat": 38.3553,
+      "lon": -87.5675
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "75159",
+      "address": "109 N Central St",
+      "city": "Benton",
+      "state": "IL",
+      "lat": 37.9967,
+      "lon": -88.92
+    },
+    {
+      "dealer": "Team Wireless",
+      "client": "Gee Papa Ent, Inc DBA Team Wireless",
+      "site": "130496",
+      "address": "812 E Main St",
+      "city": "Robinson",
+      "state": "IL",
+      "lat": 39.0059,
+      "lon": -87.7364
+    },
+    {
+      "dealer": "Russell Cellular",
+      "client": "Russell Cellular",
+      "site": "130937",
+      "address": "110 S Henrietta St",
+      "city": "Effingham",
+      "state": "IL",
+      "lat": 39.12,
+      "lon": -88.5434
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "76772",
+      "address": "2603 Hart Street",
+      "city": "Vincennes",
+      "state": "IN",
+      "lat": 38.6773,
+      "lon": -87.5286
+    },
+    {
+      "dealer": "Wireless Zone",
+      "client": "Wireless Zone",
+      "site": "76244",
+      "address": "900 E Fayette Ave.",
+      "city": "Effingham",
+      "state": "IL",
+      "lat": 39.12,
+      "lon": -88.5434
+    },
+    {
+      "dealer": "Victra",
+      "client": "Victra",
+      "site": "109238",
+      "address": "125 Leigh Ste A",
+      "city": "Anna",
+      "state": "IL",
+      "lat": 37.4603,
+      "lon": -89.2468
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "75164",
+      "address": "1445B West Whittaker",
+      "city": "Salem",
+      "state": "IL",
+      "lat": 38.627,
+      "lon": -88.9456
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "142228",
+      "address": "4201 Broadway St Ste B",
+      "city": "Mount Vernon",
+      "state": "IL",
+      "lat": 38.3173,
+      "lon": -88.9031
+    },
+    {
+      "dealer": "Wireless Zone",
+      "client": "Wireless Zone",
+      "site": "91609",
+      "address": "1304 Thelma Keller Ave.",
+      "city": "Effingham",
+      "state": "IL",
+      "lat": 39.12,
+      "lon": -88.5434
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "75166",
+      "address": "1144 W Mccord St",
+      "city": "Centralia",
+      "state": "IL",
+      "lat": 38.525,
+      "lon": -89.1334
+    },
+    {
+      "dealer": "Cellular Sales of Knoxville",
+      "client": "Cellular Sales of Knoxville",
+      "site": "130459",
+      "address": "1452 Fort Harrison Rd",
+      "city": "Terre Haute",
+      "state": "IN",
+      "lat": 39.4667,
+      "lon": -87.4139
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "130377",
+      "address": "1323 E Hackberry St Unit 101",
+      "city": "Salem",
+      "state": "IN",
+      "lat": 38.6056,
+      "lon": -86.1011
+    },
+    {
+      "dealer": "Wireless Zone",
+      "client": "Wireless Zone",
+      "site": "129473",
+      "address": "1201 E. 5Th St",
+      "city": "Metropolis",
+      "state": "IL",
+      "lat": 37.1512,
+      "lon": -88.732
+    },
+    {
+      "dealer": "Russell Cellular",
+      "client": "Russell Cellular",
+      "site": "110134",
+      "address": "301 Mattes Ave. Ste 307",
+      "city": "Vandalia",
+      "state": "IL",
+      "lat": 38.9606,
+      "lon": -89.0939
+    },
+    {
+      "dealer": "Russell Cellular",
+      "client": "Russell Cellular",
+      "site": "125745",
+      "address": "252 South Mill St",
+      "city": "Nashville",
+      "state": "IL",
+      "lat": 38.3445,
+      "lon": -89.3826
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "81319",
+      "address": "1230 N. Baldwin Avenue",
+      "city": "Marion",
+      "state": "IN",
+      "lat": 40.5584,
+      "lon": -85.6591
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "110361",
+      "address": "939 N Burkhardt Rd Ste C",
+      "city": "Evansville",
+      "state": "IN",
+      "lat": 37.9716,
+      "lon": -87.5711
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "75158",
+      "address": "230 E 9Th St",
+      "city": "Mount Carmel",
+      "state": "IL",
+      "lat": 38.4109,
+      "lon": -87.7614
+    },
+    {
+      "dealer": "Team Wireless",
+      "client": "Gee Papa Ent, Inc DBA Team Wireless",
+      "site": "130488",
+      "address": "1304 N Michigan Ave",
+      "city": "Marshall",
+      "state": "IL",
+      "lat": 39.3912,
+      "lon": -87.6933
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "75162",
+      "address": "1190 Franklin St",
+      "city": "Carlyle",
+      "state": "IL",
+      "lat": 38.6106,
+      "lon": -89.3726
+    },
+    {
+      "dealer": "TCC",
+      "client": "TCC",
+      "site": "95393",
+      "address": "8300 Bell Oaks Drive Ste C",
+      "city": "Newburgh",
+      "state": "IN",
+      "lat": 37.9445,
+      "lon": -87.4047
+    },
+    {
+      "dealer": "Wireless Zone",
+      "client": "Wireless Zone",
+      "site": "127937",
+      "address": "118 W Washington St",
+      "city": "Newton",
+      "state": "IL",
+      "lat": 38.9809,
+      "lon": -88.1637
+    },
+    {
+      "dealer": "Wireless Zone",
+      "client": "Wireless Zone",
+      "site": "127338",
+      "address": "1480 N Worthey St",
+      "city": "Flora",
+      "state": "IL",
+      "lat": 38.6692,
+      "lon": -88.4853
+    }
+  ]
+}
