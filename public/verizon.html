@@ -695,20 +695,20 @@ const DATA={"jobs":[{"id":"2026-9995","n":"Old Navy 6708 - Overland Park, KS","a
    12/4 (Tim: "I want to update the Run sheet. I spent three days clearing out these.") adds the eleven he shot himself, Tue 12/1 to Thu 12/3 (SHOT_1204, entered below the table).
    They are banked as SHOT, by Tim, on the day each was shot — the one-time migration shot1204 lays the locks — and off the run sheet. IDS has none of them as shot (the Completed tab
    has Houston, Mountain Grove and West Plains as Cody's 11/19, INV-000153), so the IDS tab lists the dates for Tim to report; archive/verizon/removals-2026-12-04.json has the rows. */
-// 12/4: shot by Tim, Tue 12/1 to Thu 12/3 — [id, the day it was shot], all from Tim: the three on 12/1 ("I did these three yesterday", 12/2), the four cards he pasted on 12/2,
-// and on 12/7 "Buffalo and Bolivar were 12/2, Cassville and Carthage 12/3".
+// 12/4: shot by Tim, Tue 12/1 to Thu 12/3 — [id, the day it was shot]. Since 12/7 the days are QuickBooks INV-000155's (Tim, 12/7: "inv. 155's dates") for the eight
+// on it; Mountain Grove, West Plains and Houston keep Tim's 12/2 (their invoice, INV-000153, stays as it is).
 const SHOT_1204=[
   ['2026-7264','2026-12-01'],   // Russell 110986 Independence, KS
   ['2026-6188','2026-12-01'],   // Victra 139359 Coffeyville, KS
-  ['2026-7301','2026-12-01'],   // Russell 106954 Neosho, MO
+  ['2026-7301','2026-12-02'],   // Russell 106954 Neosho, MO
   ['2026-5941','2026-12-02'],   // Russell 102757 Mountain Grove, MO
   ['2026-8615','2026-12-02'],   // Cellular Sales 108861 West Plains, MO
   ['2026-7036','2026-12-02'],   // Russell 102765 Houston, MO
-  ['2026-6230','2026-12-02'],   // Victra 120034 Marshfield, MO
-  ['2026-6607','2026-12-02'],   // Russell 102763 Buffalo, MO
+  ['2026-6230','2026-12-03'],   // Victra 120034 Marshfield, MO
+  ['2026-6607','2026-12-03'],   // Russell 102763 Buffalo, MO
   ['2026-5167','2026-12-02'],   // Russell 102759 Bolivar, MO
-  ['2026-5511','2026-12-03'],   // Russell 102761 Cassville, MO
-  ['2026-6322','2026-12-03']];  // Russell 132204 Carthage, MO
+  ['2026-5511','2026-12-02'],   // Russell 102761 Cassville, MO
+  ['2026-6322','2026-12-01']];  // Russell 132204 Carthage, MO
 const IDS_SAYS_CODY=['2026-5941','2026-8615','2026-7036'];
 // 12/7: what the IDS Completed tab has for these (Tim's 12/4 email, INV-000155; the three Cody's 11/19, INV-000153) — the IDS tab is told so, and lists a fix where Tim's day differs
 const IDS_1207=[['2026-7264','2026-12-01','INV-000155'],['2026-6188','2026-12-01','INV-000155'],['2026-6322','2026-12-01','INV-000155'],['2026-7301','2026-12-02','INV-000155'],
@@ -1373,9 +1373,9 @@ const RUNS=[
  {id:'final-p0',name:'Touch-ups first · Tue 12/8 · Target, Old Navy, Kearney + Lawrence',sub:'3 touch-ups from the Missing Imagery tab and Lawrence TCC 74630 (billable) · KC metro · Target 1757 must be done',
   days:[
    {date:'2026-12-08',startKey:'home',startTime:8,endKey:'home',crew:null,ids:['2026-3842','2026-9995','2026-5740','2026-0747'],note:'TOUCH-UPS FIRST, plus Lawrence TCC 74630 (new, billable) (Tim, 12/7: "much higher priority. The Target must be done"): Target 1757 ceiling 360s, Old Navy 6708 BOH electrical panels and placards, Kearney Next Gen questions and images. Butler rides the west-central day; Kwik Shop Park City the Kansas day.'}]},
- {id:'final-p1',name:'Priority 1 · the last fifteen · Wed 12/9 – Sat 12/12',sub:'13 stops here (Lawrence and Derby ride other days) · STL & Metro East, the Mark Twain loop, then the Ozarks',
+ {id:'final-p1',name:'Priority 1 · the last fifteen · Wed 12/9 – Sat 12/12',sub:'13 stops here (Lawrence and Derby ride other days) · STL & Highland, the Mark Twain loop, then the Ozarks',
   days:[
-   {date:'2026-12-09',startKey:'home',startTime:6.5,endKey:'job:2026-8161',crew:null,ids:['2026-7681','2026-6003','2026-8571','2026-7168','2026-8161'],note:'Priority 1, day 1 of 3: Fenton, the Collinsville and Shiloh go-backs (VDS video), Highland IL, Festus. Night near Festus.'},
+   {date:'2026-12-09',startKey:'home',startTime:6.5,endKey:'job:2026-8161',crew:null,ids:['2026-7681','2026-7168','2026-8161'],note:'Priority 1, day 1: Fenton, Highland IL, Festus. Night near Festus. (Collinsville and Shiloh are not owed — Tim, 12/7.)'},
    {date:'2026-12-10',startKey:'job:2026-8161',startTime:8.5,endKey:'job:2026-8272',crew:null,ids:['2026-4622','2026-6970','2026-5006','2026-5855','2026-8272'],note:'Priority 1, day 2 of 3: Potosi, Desloge, Farmington, Perryville, Cape Girardeau. Night in Cape.'},
    {date:'2026-12-11',startKey:'job:2026-8272',startTime:8.5,endKey:'home',crew:null,ids:['2026-5804','2026-8820'],note:'Priority 1, day 3: Dexter, Poplar Bluff, then home.'},
    {date:'2026-12-12',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-1546','2026-1616','2026-1823'],note:'Priority 1, day 4: the Ozarks — Lebanon TCC 99252, Springfield Victra 97909, Branson Victra 97911 (new 12/7, billable). A Saturday: move it to a weekday if you want.'}]},
@@ -1385,7 +1385,7 @@ const RUNS=[
    {date:'2026-12-14',startKey:'home',startTime:8,endKey:'home',crew:null,ids:['2026-6674','2026-1668','2026-5565','2026-5694','2026-5092'],note:'Priority 2 — KC metro: Independence MO (360s), Kansas City (welcome tower), Overland Park and Olathe (VDS loop), Lawrence (sidewalk sign).'},
    {date:'2026-12-15',startKey:'home',startTime:8,endKey:'home',crew:null,ids:['2026-8299','2026-7142','2026-7761','2026-5436'],note:'Priority 2 — west-central MO: Butler (TOUCH-UP: full VDS re-do), Nevada, Clinton (VDS loop; Clinton also the exterior windows), Warrensburg (VDS loop).'},
    {date:'2026-12-16',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-5264','2026-8947','2026-5479','2026-5952'],note:'Priority 2 — I-70 and north MO: Marshall (VDS reshoot, aisle fixtures), Columbia (VDS loop), Moberly (interior VDS), Kirksville (VDS inside, aisle fixtures).'},
-   {date:'2026-12-17',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-1237','2026-0052','2026-8317','2026-8634'],note:'Priority 2 — Kansas: Derby Victra 94596 (new, billable), Kwik Shop 350711 Park City (TOUCH-UP: roof HVAC units and roof 360s), Park City Victra (VDS), Clay Center (proof of store closure, per Betsy). McPherson (no VDS uploaded) is on the follow-up card.'}]},
+   {date:'2026-12-17',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-1237','2026-0052','2026-8317','2026-8634'],note:'Priority 2 — Kansas: Derby Victra 94596 (new, billable), Kwik Shop 350711 Park City (TOUCH-UP: roof HVAC units and roof 360s), Park City Victra (VDS), Clay Center (proof of store closure, per Betsy — Tim, 12/7: ask Michelle what proof she needs before driving it). McPherson (no VDS uploaded) is on the follow-up card.'}]},
  // The trip as booked and as IDS loaded it: Friday 9/18 to Sunday 9/20, solo, room in
  // Wichita Friday and Saturday nights. Every stop below is confirmed in IDS Capture by
  // Michelle on 9/17, so nothing should be missing at the store.
@@ -2292,8 +2292,8 @@ const GOBACKS={asOf:'2026-12-07',rows:[
   {"loc":"Victra 138836 - Park City, KS","item":"No VDS uploaded.","status":"Outstanding","id":"2026-8317"},
   {"loc":"TCC 133817 - Moberly, MO","item":"Exterior VDS taken - will need interior video.","status":"Outstanding","id":"2026-5479"},
   {"loc":"Wireless Zone 125062 - Granite City, IL","item":"Welcome tower and Fios Poster","status":"","id":"2026-7091","note":"No return trip needed"},
-  {"loc":"TCC 118085 - Collinsville, IL","item":"Missing VDS video","status":"","id":"2026-6003"},
-  {"loc":"TCC 138618 - Shiloh, IL","item":"Missing VDS video","status":"","id":"2026-8571"},
+  {"loc":"TCC 118085 - Collinsville, IL","item":"Missing VDS video","status":"","id":"2026-6003","note":"Not owed (Tim, 12/7)"},
+  {"loc":"TCC 138618 - Shiloh, IL","item":"Missing VDS video","status":"","id":"2026-8571","note":"Not owed (Tim, 12/7)"},
   {"loc":"Wireless Zone 127965 - Kearney, MO","item":"Missed Next Gen Questions and images - is a next gen store.","status":"Outstanding","id":"2026-5740","note":"IDS Missing Imagery tab, notified 12/2"},
   {"loc":"Russell Cellular 131754 - Butler, MO","item":"VDS did not make full loop. Will need a re-do.","status":"Outstanding","id":"2026-8299","note":"IDS Missing Imagery tab, notified 12/2"}
 ]};
@@ -4888,6 +4888,17 @@ function migrate(){
   // 12/7, the final leg: the book follows the IDS sheet read today. Bolivar Cellular Sales 108862 is SHOT — Tim, Wed 12/2 (his 12/4 email to IDS, INV-000155) — a field lock
   // by the shot1204 rules. And the IDS tab is told what IDS has (IDS_1207): the nine on INV-000155 with the days of Tim's 12/4 email, and Houston, Mountain Grove and West Plains
   // as Cody's 11/19 on INV-000153 — so nothing is reported twice, and where Tim's day differs the IDS tab lists it as a fix. A send made after the read stands.
+  // 12/7, Tim's answers: the days are INV-000155's — Carthage 12/1, Neosho and Cassville 12/2, Buffalo and Marshfield 12/3 — on a phone that already laid them on his
+  // earlier word; and INV-000153 stays as it is ("Leave as is"): Houston, Mountain Grove and West Plains keep 12/2 here, and the IDS tab is told that is settled, so it
+  // stops asking for a fix to 11/19.
+  if(!S.mig.inv155dates){ S.mig.inv155dates=1;
+    S.locks=S.locks||{};
+    [['2026-6322','2026-12-01'],['2026-7301','2026-12-02'],['2026-5511','2026-12-02'],['2026-6607','2026-12-03'],['2026-6230','2026-12-03']].forEach(([id,date])=>{ const cur=S.locks[id]; if(!cur)return;
+      const stamp=Date.parse(date+'T23:00:00Z'), u=S.unshot&&S.unshot[id];
+      cur.d=date; cur.sd=date; if(!(u&&u.at>=stamp)&&cur.at>stamp)cur.at=stamp });
+    S.report=(S.report&&typeof S.report==='object')?S.report:{to:'',cc:'',sent:{}}; S.report.sent=S.report.sent||{};
+    const at=Date.parse('2026-12-07T20:00:00Z');
+    ['2026-7036','2026-5941','2026-8615'].forEach(id=>{ const cur=S.report.sent[id]; if(!BY[id]||(cur&&(cur.at||0)>at))return; S.report.sent[id]={d:'2026-12-02',inv:'INV-000153',at,seed:1,kept:'INV-000153 left as is (Tim, 12/7)'} }) }
   if(!S.mig.shot1207){ S.mig.shot1207=1; const said=Date.parse('2026-12-07T13:15:00Z');
     S.locks=S.locks||{}; S.unshot=S.unshot||{};
     [['2026-7587','2026-12-02']].forEach(([id,date])=>{ const j=BY[id]; if(!j)return;
