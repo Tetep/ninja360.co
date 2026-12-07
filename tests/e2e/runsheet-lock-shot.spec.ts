@@ -38,7 +38,7 @@ const MIG = {
   cameron0915: 1, lincoln0925: 1, notshot98172: 1, shoot98172: 1, notsun98172: 1, notshot4049: 1,
   plan1007: 1, vehicle1007: 1, run1008: 1, run1013: 1, run1016: 1, run1020: 1,
   pastruns0926: 12, logmi0926: 1, logmi1006: 1, manhattan0910: 1, manhattan0909: 1, planlock0923: 1, sheetdates1003: 1, sync1021: 1, stl1027: 1, stl1029: 2,
-  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1,
+  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1,
 };
 const migBut = (...skip: string[]) => Object.fromEntries(Object.entries(MIG).filter(([k]) => !skip.includes(k)));
 
@@ -1248,10 +1248,11 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   // Off the run sheet like the weekend's ten (RETIRED). IDS has none of them as shot, so the book cannot bank them: the migration shot1204 lays a field lock on each, dated the day it
   // was shot, by Tim. He named 12/1 (the first three) and 12/2 (the next four) himself, and on 12/7 gave the rest: "Buffalo and Bolivar were 12/2, Cassville and Carthage 12/3".
   const SHOT_DAY: Record<string, string> = {
-    '2026-7264': '2026-12-01', '2026-6188': '2026-12-01', '2026-7301': '2026-12-01',                              // Independence KS, Coffeyville, Neosho
-    '2026-5941': '2026-12-02', '2026-8615': '2026-12-02', '2026-7036': '2026-12-02', '2026-6230': '2026-12-02',   // Mountain Grove, West Plains, Houston, Marshfield
-    '2026-6607': '2026-12-02', '2026-5167': '2026-12-02',                                                         // Buffalo, Bolivar (Russell 102759)
-    '2026-5511': '2026-12-03', '2026-6322': '2026-12-03' };                                                       // Cassville, Carthage
+    // since 12/7 the invoices' days: INV-000155's, and INV-000153's 11/19 for Mountain Grove, West Plains and Houston (Tim, 12/7)
+    '2026-7264': '2026-12-01', '2026-6188': '2026-12-01', '2026-6322': '2026-12-01',                              // Independence KS, Coffeyville, Carthage
+    '2026-7301': '2026-12-02', '2026-5511': '2026-12-02', '2026-5167': '2026-12-02',                              // Neosho, Cassville, Bolivar (Russell 102759)
+    '2026-5941': '2026-11-19', '2026-8615': '2026-11-19', '2026-7036': '2026-11-19',                              // Mountain Grove, West Plains, Houston
+    '2026-6607': '2026-12-03', '2026-6230': '2026-12-03' };                                                       // Buffalo, Marshfield
   const ELEVEN = Object.keys(SHOT_DAY);
   const noon1204 = (page: Page) => page.clock.setFixedTime(new Date('2026-12-04T18:00:00Z'));
 
@@ -1270,7 +1271,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     // counted once: the fixture's 152 banked and 30 left (no field locks in it) become 163 and 19
     expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,counters().openJobs.length,counters().openPay])')).toBe('[165,26675,165,24,2400]');   // 24 left: the five Tim put back live 12/7 (Springfield, Branson, Lebanon, Derby, Lawrence 74630)   // 163 / 26,400 plus Old Navy 6708 (275) and Kwik Shop 350711 (0), in the book since 12/7
     // History: the three days
-    expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-12-01").map(d=>[d.d,d.n,d.pts]))')).toBe('[["2026-12-03",2,200],["2026-12-02",6,600],["2026-12-01",3,300]]');
+    expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-11-19").map(d=>[d.d,d.n,d.pts]))')).toBe('[["2026-12-03",2,200],["2026-12-02",3,300],["2026-12-01",3,300],["2026-11-30",1,275],["2026-11-19",5,500]]');   // 11/30: Old Navy 6708; 11/19: Rolla, Saint Robert and the three on INV-000153
     // Bolivar Cellular Sales 108862 is not one of the eleven: still on the run sheet, open, left to shoot
     expect(await ev(page, 'J.some(j=>j.id==="' + BOLIVAR + '")&&NEEDSVISIT(BY["' + BOLIVAR + '"])&&!LOCKED("' + BOLIVAR + '")')).toBe(true);
     // the removal log: each one dated 12/4 with the day it was shot; the three the Completed tab credits to Cody say so
@@ -1279,29 +1280,29 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await expect(fu.locator('.rmlog .idsrow')).toHaveCount(23);
     const row = (n: string) => fu.locator('.rmlog .idsrow').filter({ hasText: n });
     await expect(row('Russell 106954 - Neosho, MO')).toContainText('12/4');
-    await expect(row('Russell 106954 - Neosho, MO')).toContainText('Shot 12/1 by Tim');
-    await expect(row('Victra 120034 - Marshfield, MO')).toContainText('Shot 12/2 by Tim');
-    await expect(row('Russell 102763 - Buffalo, MO')).toContainText('Shot 12/2 by Tim');
-    await expect(row('Russell 132204 - Carthage, MO')).toContainText('Shot 12/3 by Tim');
-    for (const n of ['Russell 102765 - Houston, MO', 'Russell 102757 - Mountain Grove, MO', 'Cellular Sales 108861 - West Plains, MO']) await expect(row(n)).toContainText('say Cody, 11/19');
+    await expect(row('Russell 106954 - Neosho, MO')).toContainText('Shot 12/2 by Tim');
+    await expect(row('Victra 120034 - Marshfield, MO')).toContainText('Shot 12/3 by Tim');
+    await expect(row('Russell 102763 - Buffalo, MO')).toContainText('Shot 12/3 by Tim');
+    await expect(row('Russell 132204 - Carthage, MO')).toContainText('Shot 12/1 by Tim');
+    for (const n of ['Russell 102765 - Houston, MO', 'Russell 102757 - Mountain Grove, MO', 'Cellular Sales 108861 - West Plains, MO']) await expect(row(n)).toContainText('Onsite 11/19 on INV-000153');
     await expect(row('Victra 120034 - Marshfield, MO')).not.toContainText('Cody');
   });
 
   test('the eleven (12/4): IDS has none of them — nothing is marked sent, the IDS tab lists every date, and the update names the three days', async ({ page }) => {
     await noon1204(page);
     await open(page, state({ mig: migBut('shot1204') }));
-    expect(await ev(page, 'JSON.stringify(datesToReport().filter(l=>l.d>="2026-12-01").map(l=>[l.d,l.id]).sort())')).toBe(JSON.stringify(Object.entries(SHOT_DAY).map(([id, d]) => [d, id]).sort()));
+    expect(await ev(page, 'JSON.stringify(datesToReport().filter(l=>l.d>="2026-12-01").map(l=>[l.d,l.id]).sort())')).toBe(JSON.stringify(Object.entries(SHOT_DAY).filter(([, d]) => d >= '2026-12-01').map(([id, d]) => [d, id]).sort()));
     expect(await ev(page, 'JSON.stringify(' + JSON.stringify(ELEVEN) + '.filter(i=>idsSent()[i]))'), 'nothing is seeded as sent').toBe('[]');
     const txt: string = await ev(page, 'idsUpdateText()');
     for (const d of ['2026-12-01', '2026-12-02', '2026-12-03']) expect(txt).toContain('COMPLETED — ' + dayLabel(d).toUpperCase());
-    for (const id of ELEVEN) expect(txt).toContain('(Loc ' + id + ')');
+    for (const id of ELEVEN.filter(i => SHOT_DAY[i] >= '2026-12-01')) expect(txt).toContain('(Loc ' + id + ')');
     // Houston: the Completed tab says Cody, 11/19 — the book does not borrow the sheet's date, it reports Tim's 12/2
-    expect(await ev(page, 'onsiteOf("2026-7036")')).toBe('2026-12-02');
+    expect(await ev(page, 'onsiteOf("2026-7036")'), 'Houston: INV-000153’s day (Tim, 12/7)').toBe('2026-11-19');
   });
 
   test('the eleven (12/4): a lock tapped on another day takes the day he shot it; an un-shot made before he said so is beaten, and one made after stands', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-08T18:00:00Z'));
-    const NEOSHO = '2026-7301', COFFEYVILLE = '2026-6188', INDEPENDENCE = '2026-7264', MARSHFIELD = '2026-6230';
+    const NEOSHO = '2026-6322', COFFEYVILLE = '2026-6188', INDEPENDENCE = '2026-7264', MARSHFIELD = '2026-6230';
     const tapped = Date.parse('2026-12-02T15:00:00Z'), before = Date.parse('2026-12-03T20:00:00Z'), after = Date.parse('2026-12-07T20:00:00Z');   // he said so on 12/4 and gave the last days 12/7 13:15Z
     await open(page, state({
       mig: migBut('shot1204'),
@@ -1328,7 +1329,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await open(page, state({ days: [day({ date: '2026-12-04', ids: ['2026-7301', BOLIVAR, '2026-6322', PERRYVILLE] })], activeDate: '2026-12-04', mig: migBut('shot1204') }));
     expect(await ev(page, 'S.days[0].ids.join()')).toBe([BOLIVAR, PERRYVILLE].join());
     expect(await ev(page, 'S.days[0].retired.join()'), 'remembered on the day').toBe(['2026-7301', '2026-6322'].join());
-    expect(await ev(page, 'lockOf("2026-7301").d')).toBe('2026-12-01');
+    expect(await ev(page, 'lockOf("2026-7301").d')).toBe('2026-12-02');   // Neosho: INV-000155's day (Tim, 12/7)
     for (const tab of TABS) { await showTab(page, tab); await page.waitForTimeout(150); }   // every screen still draws
     await page.reload();
     expect(await ev(page, 'S.days[0].retired.length'), 'a second boot does not add them twice').toBe(2);
@@ -1364,6 +1365,18 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(await ev(page, 'TOUCHUP("2026-9995")')).toBe(false);
   });
 
+  test('priority (12/7): Independence MO Cellular Sales 98172 (missing 360s) is a red pin and rides the first day', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-07T18:00:00Z'));
+    await openMap(page, state({ days: [day({ date: '2026-12-21', ids: [BOLIVAR] })], activeDate: '2026-12-21' }));
+    expect(await ev(page, 'REDPRI("2026-6674")&&mapVisible(day())(BY["2026-6674"])')).toBe(true);
+    await ev(page, 'LMAP.setView([BY["2026-6674"].lat,BY["2026-6674"].lon],13,{animate:false})');
+    await page.waitForTimeout(300);
+    const red = await page.locator('#lmap .npin, #lmap .ndot').evaluateAll(els => els.filter(e => (e as HTMLElement).style.getPropertyValue('--b').trim() === '#D91E18').length);
+    expect(red).toBeGreaterThanOrEqual(1);
+    await page.locator('[data-run="final-p0"]').click();
+    expect(await ev(page, 'S.days.find(d=>d.date==="2026-12-08").ids.includes("2026-6674")')).toBe(true);
+  });
+
   test('Plan (12/7): the Crew mate and Driver menus offer only Tim and Cody', async ({ page }) => {
     await open(page, state());
     const crew = await page.locator('#fCrew option').evaluateAll(o => o.map(x => (x as HTMLOptionElement).value));
@@ -1375,17 +1388,23 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   // ── 12/7: the final leg — the book follows the IDS sheet read today ─────────────────────────────────────────────────────────
   test('final leg (12/7): Bolivar CS is banked on Tim’s 12/2 and stays on the sheet; the IDS tab knows INV-000155 and lists only where Tim’s day differs', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-07T18:00:00Z'));
-    await open(page, state({ mig: migBut('shot1204', 'shot1207') }));
+    await open(page, state({ mig: migBut('shot1204', 'shot1207', 'inv155dates') }));
     expect(await ev(page, 'JSON.stringify([lockOf("' + BOLIVAR + '").d,lockOf("' + BOLIVAR + '").by,J.some(j=>j.id==="' + BOLIVAR + '"),BY["' + BOLIVAR + '"].inv])')).toBe('["2026-12-02","tim",true,"INV-000155"]');
     expect(await ev(page, 'counters().openJobs.length'), 'the fixture’s 24 left, less Bolivar CS').toBe(23);
     // the IDS tab: agreeing days are not asked again; Tim's day against the sheet's is a fix; the three on INV-000153 are a fix, never a new completion
     const fixes = JSON.parse(await ev(page, 'JSON.stringify(datesToReport().filter(l=>IDS_1207.some(r=>r[0]===l.id)).map(l=>[l.id,l.d,(idsSent()[l.id]||{}).d||""]).sort())'));
-    expect(fixes).toEqual([
-      ['2026-5511', '2026-12-03', '2026-12-02'], ['2026-5941', '2026-12-02', '2026-11-19'], ['2026-6230', '2026-12-02', '2026-12-03'], ['2026-6322', '2026-12-03', '2026-12-01'],
-      ['2026-6607', '2026-12-02', '2026-12-03'], ['2026-7036', '2026-12-02', '2026-11-19'], ['2026-7301', '2026-12-01', '2026-12-02'], ['2026-8615', '2026-12-02', '2026-11-19']]);
+    expect(fixes, 'the days are INV-000155’s and INV-000153 is left as is (Tim, 12/7): nothing to fix').toEqual([]);
     expect(await ev(page, 'idsUpdateText()')).not.toContain('COMPLETED — WEDNESDAY 12/2');
     // the go-backs read 12/7: Kearney and Butler from the Missing Imagery tab; McPherson on the follow-up card
     expect(await ev(page, 'JSON.stringify([GOBACKS.asOf,GOBACK("2026-5740"),GOBACK("2026-8299"),followRows().some(j=>j.id==="2026-7983")])')).toBe('["2026-12-07",true,true,true]');
+  });
+
+  test('Tim’s answers (12/7): a phone that laid his earlier days moves them to the invoices’ days — INV-000155’s, and 11/19 for the three on INV-000153', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-07T21:00:00Z'));
+    const at = Date.parse('2026-12-04T23:00:00Z');
+    const old = { '2026-6322': '2026-12-03', '2026-7301': '2026-12-01', '2026-5511': '2026-12-03', '2026-6607': '2026-12-02', '2026-6230': '2026-12-02', '2026-7036': '2026-12-02', '2026-5941': '2026-12-02', '2026-8615': '2026-12-02' };
+    await open(page, state({ mig: migBut('inv155dates'), locks: Object.fromEntries(Object.entries(old).map(([id, d]) => [id, { d, pts: 100, by: 'tim', with: '', at, sd: d }])) }));
+    expect(await ev(page, 'JSON.stringify(' + JSON.stringify(Object.keys(old)) + '.map(i=>S.locks[i].d))')).toBe('["2026-12-01","2026-12-02","2026-12-02","2026-12-03","2026-12-03","2026-11-19","2026-11-19","2026-11-19"]');
   });
 
   test('final leg (12/7): Priority 1 loads the ten left to shoot over three days, Priority 2 the go-backs; nothing is locked', async ({ page }) => {
@@ -1395,14 +1414,14 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await expect(page.locator('[data-run="final-p2"]')).toBeVisible();
     await page.locator('[data-run="final-p1"]').click();
     const p1 = JSON.parse(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date>="2026-12-09"&&d.date<="2026-12-11").map(d=>[d.date,d.ids.length,!!d.locked]))'));
-    expect(p1).toEqual([['2026-12-09', 5, false], ['2026-12-10', 5, false], ['2026-12-11', 2, false]]);
+    expect(p1).toEqual([['2026-12-09', 3, false], ['2026-12-10', 5, false], ['2026-12-11', 2, false]]);   // Collinsville and Shiloh are not owed (Tim, 12/7)
     const left = JSON.parse(await ev(page, 'JSON.stringify(counters().openJobs.filter(j=>j.ch==="Verizon").map(j=>j.id))'));
     const planned = JSON.parse(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date>="2026-12-09"&&d.date<="2026-12-11").flatMap(d=>d.ids))'));
     for (const id of ['2026-4622', '2026-6970', '2026-5006', '2026-5855', '2026-8272', '2026-5804', '2026-8820', '2026-8161', '2026-7681', '2026-7168'])
       expect(planned, id + ' is on Priority 1').toContain(id);
     expect(left.length).toBeGreaterThan(0);
     await page.locator('[data-run="final-p2"]').click();
-    expect(await ev(page, 'S.days.filter(d=>d.date>="2026-12-14"&&d.date<="2026-12-17").reduce((t,d)=>t+d.ids.length,0)')).toBe(17);   // and Derby (12/7)
+    expect(await ev(page, 'S.days.filter(d=>d.date>="2026-12-14"&&d.date<="2026-12-17").reduce((t,d)=>t+d.ids.length,0)')).toBe(15);   // and Derby; less Clay Center (not owed) and Independence MO (moved to the first day as a red priority) — 12/7
     expect(await ev(page, 'S.days.find(d=>d.date==="2026-12-21").ids.join()'), 'a day outside the runs stays as it was').toBe(BOLIVAR);
   });
 
@@ -1449,7 +1468,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(await ev(page, 'HOLD(BY["2026-1430"])||counters().heldJobs.some(j=>j.id==="2026-1430")'), 'Kirkwood TCC 74639 was shot 10/29, so it is not on hold').toBe(false);
     // History shows the days the book had missed
     expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-10-29").map(d=>[d.d,d.n,d.pts]))'))
-      .toBe('[["2026-12-03",2,200],["2026-12-02",6,600],["2026-12-01",3,300],["2026-11-30",1,275],["2026-11-19",2,200],["2026-11-18",1,100],["2026-11-07",3,300],["2026-11-06",4,400],["2026-11-04",1,100],["2026-10-29",6,600]]');
+      .toBe('[["2026-12-03",2,200],["2026-12-02",3,300],["2026-12-01",3,300],["2026-11-30",1,275],["2026-11-19",5,500],["2026-11-18",1,100],["2026-11-07",3,300],["2026-11-06",4,400],["2026-11-04",1,100],["2026-10-29",6,600]]');
   });
 
   test('sync 11/10: the IDS tab asks only for what the sheet lacks — INV-000150 on the weekend’s eight, and the Kansas four’s Friday date', async ({ page }) => {
