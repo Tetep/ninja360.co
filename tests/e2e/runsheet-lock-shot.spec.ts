@@ -1338,6 +1338,14 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(errors, 'no page errors with the eleven in the saved state').toEqual([]);
   });
 
+  test('Score (12/7): Gabe is off the board — no card and no "with Gabe" — while his days stay in History', async ({ page }) => {
+    await open(page, state({ nav: 'board', days: [day({ id: 'dg', date: '2026-09-09', crew: 'gabe', ids: ['2026-0938'] })], mig: migBut('pastruns0926') }), '#s-board');
+    await expect(page.locator('#s-board .plyr')).not.toContainText(['Gabe']);
+    await expect(page.locator('#s-board')).not.toContainText('with Gabe');
+    await expect(page.locator('#s-board .plyr', { hasText: 'Cody' })).toHaveCount(1);
+    expect(await ev(page, 'drivenDays().some(d=>d.mates.has("gabe"))'), 'History still has the day he rode').toBe(true);
+  });
+
   // ── 12/7: the final leg — the book follows the IDS sheet read today ─────────────────────────────────────────────────────────
   test('final leg (12/7): Bolivar CS is banked on Tim’s 12/2 and stays on the sheet; the IDS tab knows INV-000155 and lists only where Tim’s day differs', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-07T18:00:00Z'));

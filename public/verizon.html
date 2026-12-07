@@ -989,6 +989,7 @@ const CREW={
 // crew-mate and driver pickers and every old run still name them — but only these two can be picked on a device
 // or matched from an Access sign-in. A device already signed in as somebody else keeps them until it switches.
 const SIGNIN=['tim','cody'];
+const OFF_BOARD=new Set(['gabe']);   // Tim, 12/7: "Remove Gabe Miller from the Score. That dude is no longer a factor." History keeps the days he rode; the Score tab does not name him
 const signable=()=>Object.entries(CREW).filter(([id])=>SIGNIN.includes(id));
 // a link made for somebody (?who=cody) answers "who are you" on a device that has not been asked yet
 const linkWho=()=>{ const w=(new URLSearchParams(location.search).get('who')||'').toLowerCase(); return SIGNIN.includes(w)?w:null };
@@ -3854,7 +3855,7 @@ function renderBoard(){
   const snap=week.length?week:driven.slice(-1);
   const sum=(arr,f)=>arr.reduce((t,d)=>t+(f?(f(d)?d.miles:0):d.miles),0);
   const mi0=n=>Math.round(n).toLocaleString();
-  const mates=Object.keys(CREW).filter(id=>id!=='tim'&&every.some(d=>d.mates.has(id)||d.driver===id));
+  const mates=Object.keys(CREW).filter(id=>id!=='tim'&&!OFF_BOARD.has(id)&&every.some(d=>d.mates.has(id)||d.driver===id));
   if(!mates.includes('cody'))mates.unshift('cody');   // Cody always has a seat on the board
   const h1=n=>(Math.round(n*10)/10).toLocaleString();
   // a mate's runs are the days they rode; Tim's are all of them. Runs, hours on the road, miles.
@@ -3905,7 +3906,7 @@ function renderBoard(){
       ${allRunsMap(allRuns)}
     </section>`:''}
     ${snap.length?`<section class="card drv">
-      <div class="drvh"><span class="lab">The drive &middot; ${week.length?'this week':fmtD(snap[0].date)}${snapMates.size?' &middot; with '+[...snapMates].map(m=>CREW[m].short).join(' &amp; '):''}</span>
+      <div class="drvh"><span class="lab">The drive &middot; ${week.length?'this week':fmtD(snap[0].date)}${[...snapMates].some(m=>!OFF_BOARD.has(m))?' &middot; with '+[...snapMates].filter(m=>!OFF_BOARD.has(m)).map(m=>CREW[m].short).join(' &amp; '):''}</span>
         <span class="drvt"><b class="mono">${mi0(sum(snap))}</b> mi</span></div>
       <div class="drvdays">${snap.map((d,i)=>`<div><i style="background:${DRIVE_COL[i%DRIVE_COL.length]}"></i>
         <span><b>${fmtD(d.date)}</b><small>${d.ids.length} stop${d.ids.length===1?'':'s'} &middot; ${h1(d.hrs)} h &middot; ${d.logged?'logged':'est.'}</small></span><b class="mono">${mi0(d.miles)} mi</b></div>`).join('')}</div>
@@ -3913,7 +3914,7 @@ function renderBoard(){
     </section>`:`<div class="card empty">No drive yet &mdash; shoot a stop and it shows up here.</div>`}
     ${runs.length?`<select class="runpick" id="runPick" aria-label="Past runs"><option value="">Past runs &mdash; 4+ stops or 300+ miles</option>${runs.map(r=>`<option value="${r.key}"${r.key===RUNPICK?' selected':''}>${escHTML(r.name)} &middot; ${r.span} &middot; ${mi0(r.miles)} mi</option>`).join('')}</select>`:''}
     ${pick?`<section class="card drv" id="runCard">
-      <div class="drvh"><span class="lab">${escHTML(pick.name)} &middot; ${pick.span}${pick.mates.size?' &middot; with '+[...pick.mates].map(m=>CREW[m].short).join(' &amp; '):''}</span>
+      <div class="drvh"><span class="lab">${escHTML(pick.name)} &middot; ${pick.span}${[...pick.mates].some(m=>!OFF_BOARD.has(m))?' &middot; with '+[...pick.mates].filter(m=>!OFF_BOARD.has(m)).map(m=>CREW[m].short).join(' &amp; '):''}</span>
         <span class="drvt"><b class="mono">${mi0(pick.miles)}</b> mi</span></div>
       ${driveMap(pick.days)}
       <div class="drvdays">${dayRows(pick.days)}</div>
