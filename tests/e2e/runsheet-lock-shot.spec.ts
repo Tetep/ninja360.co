@@ -38,7 +38,7 @@ const MIG = {
   cameron0915: 1, lincoln0925: 1, notshot98172: 1, shoot98172: 1, notsun98172: 1, notshot4049: 1,
   plan1007: 1, vehicle1007: 1, run1008: 1, run1013: 1, run1016: 1, run1020: 1,
   pastruns0926: 12, logmi0926: 1, logmi1006: 1, manhattan0910: 1, manhattan0909: 1, planlock0923: 1, sheetdates1003: 1, sync1021: 1, stl1027: 1, stl1029: 2,
-  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1,
+  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1,
 };
 const migBut = (...skip: string[]) => Object.fromEntries(Object.entries(MIG).filter(([k]) => !skip.includes(k)));
 
@@ -1123,7 +1123,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
 
   test('weekend removal: the ten stops are off the book and the counts, nothing else moved, and the log is on the Plan', async ({ page }) => {
     await open(page, state());
-    expect(await ev(page, 'J.length')).toBe(170);                                 // 169 since 12/7: Old Navy 6708 and Kwik Shop 350711 joined for their touch-ups. 191 in the book before the weekend's ten; Rolla and Saint Robert (11/30), Sullivan (12/2) and the eleven Tim shot himself (12/4) came off after
+    expect(await ev(page, 'J.length')).toBe(169);                                 // 169 since 12/7 (the 84120 duplicate is gone): Old Navy 6708 and Kwik Shop 350711 joined for their touch-ups. 191 in the book before the weekend's ten; Rolla and Saint Robert (11/30), Sullivan (12/2) and the eleven Tim shot himself (12/4) came off after
     expect(await ev(page, 'RETIRED_ROWS.length')).toBe(23);                       // nine of the ten (Lawrence TCC 74630 is back: never shot, live and billable — Tim, 12/7), Rolla, Saint Robert and Sullivan, and the eleven
     for (const id of WEEKEND) expect(await ev(page, 'J.some(j=>j.id==="' + id + '")'), id + ' is off the book').toBe(false);
     expect(await ev(page, 'J.some(j=>j.id==="' + LAWRENCE_132065 + '")'), 'TCC 132065 Lawrence stays').toBe(true);
@@ -1257,7 +1257,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   test('the eleven (12/4): off the run sheet, banked as Tim’s shots on the days he shot them, counted once, and in the removal log', async ({ page }) => {
     await noon1204(page);
     await open(page, state({ mig: migBut('shot1204') }));   // shot1204 runs: it is what banks them
-    expect(await ev(page, 'J.length')).toBe(170);   // 167, plus Old Navy 6708 and Kwik Shop 350711 for their touch-ups (12/7)
+    expect(await ev(page, 'J.length')).toBe(169);   // 167, plus Old Navy 6708 and Kwik Shop 350711 for their touch-ups, less the 84120 duplicate (12/7)
     expect(await ev(page, 'RETIRED_ROWS.length')).toBe(23);
     for (const [id, d] of Object.entries(SHOT_DAY)) {
       expect(await ev(page, 'J.some(j=>j.id==="' + id + '")'), id + ' is off the run sheet').toBe(false);
@@ -1267,7 +1267,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
       expect(await ev(page, 'ledgerRows().some(j=>j.id==="' + id + '")&&!counters().openJobs.some(j=>j.id==="' + id + '")'), id + ' is banked and counted, not left to shoot').toBe(true);
     }
     // counted once: the fixture's 152 banked and 30 left (no field locks in it) become 163 and 19
-    expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,counters().openJobs.length,counters().openPay])')).toBe('[165,26675,165,24,2400]');   // 24 left: the five Tim put back live 12/7 (Springfield, Branson, Lebanon, Derby, Lawrence 74630)   // 163 / 26,400 plus Old Navy 6708 (275) and Kwik Shop 350711 (0), in the book since 12/7
+    expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,counters().openJobs.length,counters().openPay])')).toBe('[164,26575,164,24,2400]');   // 164 since the 84120 duplicate came out (12/7). 24 left: the five Tim put back live 12/7 (Springfield, Branson, Lebanon, Derby, Lawrence 74630)   // 163 / 26,400 plus Old Navy 6708 (275) and Kwik Shop 350711 (0), in the book since 12/7
     // History: the three days
     expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-11-19").map(d=>[d.d,d.n,d.pts]))')).toBe('[["2026-12-03",2,200],["2026-12-02",3,300],["2026-12-01",3,300],["2026-11-30",1,275],["2026-11-19",5,500]]');   // 11/30: Old Navy 6708; 11/19: Rolla, Saint Robert and the three on INV-000153
     // Bolivar Cellular Sales 108862 is not one of the eleven: still on the run sheet, open, left to shoot
@@ -1443,6 +1443,18 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(p2.find((d: any) => d[0] === '2026-12-17')[1]).toEqual(expect.arrayContaining(['2026-1224', '2026-1225']));
   });
 
+  test('84120 (12/7): the 2nd-capture copy is gone from the book, and a phone that still holds it drops it', async ({ page }) => {
+    const X = '2026-1388-2';
+    await open(page, state({ days: [day({ date: '2026-12-21', ids: [BOLIVAR, X] })], activeDate: '2026-12-21',
+      locks: { [X]: { d: '2026-09-30', pts: 100, by: 'cody', with: '', at: 1 } }, status: { [X]: 'captured' }, mig: migBut('dup84120') }));
+    expect(await ev(page, 'JSON.stringify([!!BY["' + X + '"],J.filter(j=>j.site==="84120").map(j=>j.id)])')).toBe('[false,["2026-1388"]]');
+    const s = await saved(page);
+    expect(s.mig.dup84120).toBe(1);
+    expect(s.locks[X]).toBeUndefined();
+    expect(s.status[X]).toBeUndefined();
+    expect(s.days.find((d: any) => d.date === '2026-12-21').ids).toEqual([BOLIVAR]);
+  });
+
   // ── 11/10: the book is synced to the IDS Completed tab and to QuickBooks ─────────────────────────────────────────────
   // Tim: "OK, sync". The baked book had last been read from the sheet on 10/22. Missing or on field locks only: the STL run (10/27-29), the
   // weekend's eight. Stale: three 10/20 stops still named INV-000143 to 145, which QuickBooks voided and replaced with INV-000146.
@@ -1473,16 +1485,16 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     }
     // the ledger: Banked (Plan counters), History's points and Score all say the same thing
     expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,allLocks().reduce((t,l)=>t+l.pts,0),counters().openJobs.length])'))
-      .toBe('[165,26675,165,26675,24]');   // +2 on 12/7: Old Navy 6708 (INV-000155, 275) and Kwik Shop 350711 (0 pts) joined the book for their touch-ups. 152 / 25,300 / 30 before the eleven Tim shot 12/1–12/3 (12/4): +11 banked, +1,100 pts, 19 left. 149 / 25,000 / 33 before Rolla, Saint Robert and Sullivan (shot 11/18–19, INV-000154 and INV-000153; off the run sheet 11/30 and 12/2); 148 / 24,900 / 34 until Pratt
+      .toBe('[164,26575,164,26575,24]');   // −1 on 12/7: the 2nd-capture copy of 84120 (100 pts) is gone — IDS has 84120 once. +2 on 12/7: Old Navy 6708 (INV-000155, 275) and Kwik Shop 350711 (0 pts) joined the book for their touch-ups. 152 / 25,300 / 30 before the eleven Tim shot 12/1–12/3 (12/4): +11 banked, +1,100 pts, 19 left. 149 / 25,000 / 33 before Rolla, Saint Robert and Sullivan (shot 11/18–19, INV-000154 and INV-000153; off the run sheet 11/30 and 12/2); 148 / 24,900 / 34 until Pratt
   });
 
-  test('sync 11/10, Pratt, Rolla, Saint Robert, Sullivan and the eleven: Score reads 152 done, 24 left, none on hold, of 176 — the weekend’s eight are done, Pratt is IDS’s from 10/13, Rolla and Saint Robert from 11/19, Sullivan from 11/18, the eleven are Tim’s from 12/1–12/3, and Kirkwood is no longer on hold', async ({ page }) => {
+  test('sync 11/10, Pratt, Rolla, Saint Robert, Sullivan and the eleven: Score reads 151 done, 24 left, none on hold, of 175 — the weekend’s eight are done, Pratt is IDS’s from 10/13, Rolla and Saint Robert from 11/19, Sullivan from 11/18, the eleven are Tim’s from 12/1–12/3, and Kirkwood is no longer on hold', async ({ page }) => {
     await noon1204(page);
     await open(page, state({ nav: 'board', mig: migBut('shot1204') }), '#s-board');
-    await expect(page.locator('#vzDone')).toHaveText('152');   // 137 on 11/10, plus Pratt (captured 10/13, invoiced 11/14), plus Rolla, Saint Robert and Sullivan (shot 11/18–19, invoiced), plus the eleven Tim shot himself 12/1–12/3 (12/4)
+    await expect(page.locator('#vzDone')).toHaveText('151');   // less the 84120 duplicate (12/7); 137 on 11/10, plus Pratt (captured 10/13, invoiced 11/14), plus Rolla, Saint Robert and Sullivan (shot 11/18–19, invoiced), plus the eleven Tim shot himself 12/1–12/3 (12/4)
     await expect(page.locator('#vzLeft')).toHaveText('24');   // the five on hold are live since 12/7, and Lawrence TCC 74630 is back on the run sheet
     expect(await page.locator('#vzHold').count() ? await page.locator('#vzHold').innerText() : '0').toBe('0');
-    await expect(page.locator('#vzAll')).toHaveText('176');
+    await expect(page.locator('#vzAll')).toHaveText('175');
     expect(await ev(page, 'HOLD(BY["2026-1430"])||counters().heldJobs.some(j=>j.id==="2026-1430")'), 'Kirkwood TCC 74639 was shot 10/29, so it is not on hold').toBe(false);
     // History shows the days the book had missed
     expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-10-29").map(d=>[d.d,d.n,d.pts]))'))
