@@ -1119,31 +1119,29 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   // ── 11/9: the weekend's stops come off the run sheet ─────────────────────────────────────────────────────────────
   // Tim: remove the ten stops shot this weekend; keep Lawrence TCC 74630 and Newton Victra 118416 in an "Open follow-up" section;
   // log what came off and when; touch nothing else. The IDS Master Sheet is not touched (this is the run sheet only).
-  const WEEKEND = ['2026-0747', '2026-1224', '2026-7983', '2026-1376', '2026-5976', '2026-7106', '2026-7375', '2026-4909', '2026-5726', '2026-1339'];
+  const WEEKEND = ['2026-1224', '2026-7983', '2026-1376', '2026-5976', '2026-7106', '2026-7375', '2026-4909', '2026-5726', '2026-1339'];
   const LAWRENCE_132065 = '2026-5092';   // TCC 132065 — Lawrence, KS: a different store, an outstanding go-back, stays
   const TOPEKA_RUSSELL = '2026-4049';    // Russell 131502 — Topeka, KS: same city as Verizon 74651, different retailer, stays
 
   test('weekend removal: the ten stops are off the book and the counts, nothing else moved, and the log is on the Plan', async ({ page }) => {
     await open(page, state());
-    expect(await ev(page, 'J.length')).toBe(169);                                 // 169 since 12/7: Old Navy 6708 and Kwik Shop 350711 joined for their touch-ups. 191 in the book before the weekend's ten; Rolla and Saint Robert (11/30), Sullivan (12/2) and the eleven Tim shot himself (12/4) came off after
-    expect(await ev(page, 'RETIRED_ROWS.length')).toBe(24);                       // the ten, Rolla, Saint Robert and Sullivan, and the eleven
+    expect(await ev(page, 'J.length')).toBe(170);                                 // 169 since 12/7: Old Navy 6708 and Kwik Shop 350711 joined for their touch-ups. 191 in the book before the weekend's ten; Rolla and Saint Robert (11/30), Sullivan (12/2) and the eleven Tim shot himself (12/4) came off after
+    expect(await ev(page, 'RETIRED_ROWS.length')).toBe(23);                       // nine of the ten (Lawrence TCC 74630 is back: never shot, live and billable — Tim, 12/7), Rolla, Saint Robert and Sullivan, and the eleven
     for (const id of WEEKEND) expect(await ev(page, 'J.some(j=>j.id==="' + id + '")'), id + ' is off the book').toBe(false);
     expect(await ev(page, 'J.some(j=>j.id==="' + LAWRENCE_132065 + '")'), 'TCC 132065 Lawrence stays').toBe(true);
     expect(await ev(page, 'J.some(j=>j.id==="' + TOPEKA_RUSSELL + '")'), 'Russell 131502 Topeka stays').toBe(true);
     // 33 stops, 3,300 pts: the book carries the STL run and the weekend banked since the 11/10 sync (the fixture has no field locks, so it read 60 before), and Pratt, which IDS has captured 10/13 (it was the 34th, 3,400 pts)
-    await expect(page.locator('#counters')).toContainText(/LEFT TO SHOOT\s*1,900 pts\s*19 stops/i);   // was 33 stops, 3,300 pts: Rolla and Saint Robert are shot (11/30), and Sullivan (12/2); the fixture has no field locks, so the eleven Tim shot (12/4) read as neither banked nor left
+    await expect(page.locator('#counters')).toContainText(/LEFT TO SHOOT\s*2,400 pts\s*24 stops/i);   // was 33 stops, 3,300 pts: Rolla and Saint Robert are shot (11/30), and Sullivan (12/2); the fixture has no field locks, so the eleven Tim shot (12/4) read as neither banked nor left
     // the follow-up section: the two that still need work, in Tim's words
     const fu = page.locator('#followUp');
     await expect(fu).toBeVisible();
-    await expect(fu.locator('.furow')).toHaveCount(3);   // and McPherson since 12/7: no VDS uploaded (Verizon Feedback tab)
+    await expect(fu.locator('.furow')).toHaveCount(2);   // Newton, and McPherson since 12/7 (no VDS uploaded); Lawrence TCC 74630 is back on the run sheet
     await expect(fu).toContainText('No VDS uploaded to the assignment');
-    await expect(fu).toContainText('TCC 74630 - Lawrence, KS');
-    await expect(fu).toContainText('Lawrence may need a go-back');
     await expect(fu).toContainText('Victra 118416 - Newton, KS');
     await expect(fu).toContainText('Images incomplete');
     // the log: what came off, with the date
     await fu.locator('.rmlog summary').click();
-    await expect(fu.locator('.rmlog .idsrow')).toHaveCount(24);
+    await expect(fu.locator('.rmlog .idsrow')).toHaveCount(23);
     for (const id of WEEKEND) await expect(fu.locator('.rmlog')).toContainText(id);
     await expect(fu.locator('.rmlog .idsrow').first()).toContainText('11/9');
   });
@@ -1153,12 +1151,12 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     page.on('pageerror', e => errors.push(e.message));
     const t = today(), AT = new Date(yesterday() + 'T15:00:00').getTime();
     await open(page, state({
-      days: [day({ date: t, ids: ['2026-7375', BOLIVAR, '2026-5976', PERRYVILLE, '2026-0747'] })], activeDate: t,
+      days: [day({ date: t, ids: ['2026-7375', BOLIVAR, '2026-5976', PERRYVILLE, '2026-1224'] })], activeDate: t,
       locks: { '2026-7375': { d: yesterday(), pts: 100, by: 'cody', with: '', at: AT, sd: yesterday() } },
       notes: { '2026-5976': 'Gate code 4411' },
     }));
     expect(await ev(page, 'S.days[0].ids.join()')).toBe([BOLIVAR, PERRYVILLE].join());                  // order kept, the three taken out
-    expect(await ev(page, 'S.days[0].retired.join()')).toBe(['2026-7375', '2026-5976', '2026-0747'].join());   // and remembered on the day
+    expect(await ev(page, 'S.days[0].retired.join()')).toBe(['2026-7375', '2026-5976', '2026-1224'].join());   // and remembered on the day
     expect(await ev(page, 'S.locks["2026-7375"].by'), 'the SHOT tap is kept').toBe('cody');
     expect(await ev(page, 'allLocks().some(l=>l.id==="2026-7375")'), 'and still counted').toBe(true);
     expect(await ev(page, 'S.notes["2026-5976"]'), 'notes stay in the saved state').toBe('Gate code 4411');
@@ -1260,8 +1258,8 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   test('the eleven (12/4): off the run sheet, banked as Tim’s shots on the days he shot them, counted once, and in the removal log', async ({ page }) => {
     await noon1204(page);
     await open(page, state({ mig: migBut('shot1204') }));   // shot1204 runs: it is what banks them
-    expect(await ev(page, 'J.length')).toBe(169);   // 167, plus Old Navy 6708 and Kwik Shop 350711 for their touch-ups (12/7)
-    expect(await ev(page, 'RETIRED_ROWS.length')).toBe(24);
+    expect(await ev(page, 'J.length')).toBe(170);   // 167, plus Old Navy 6708 and Kwik Shop 350711 for their touch-ups (12/7)
+    expect(await ev(page, 'RETIRED_ROWS.length')).toBe(23);
     for (const [id, d] of Object.entries(SHOT_DAY)) {
       expect(await ev(page, 'J.some(j=>j.id==="' + id + '")'), id + ' is off the run sheet').toBe(false);
       expect(await ev(page, 'RETIRED_ROWS.some(j=>j.id==="' + id + '")'), id + ' is in the removal table').toBe(true);
@@ -1270,7 +1268,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
       expect(await ev(page, 'ledgerRows().some(j=>j.id==="' + id + '")&&!counters().openJobs.some(j=>j.id==="' + id + '")'), id + ' is banked and counted, not left to shoot').toBe(true);
     }
     // counted once: the fixture's 152 banked and 30 left (no field locks in it) become 163 and 19
-    expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,counters().openJobs.length,counters().openPay])')).toBe('[165,26675,165,19,1900]');   // 163 / 26,400 plus Old Navy 6708 (275) and Kwik Shop 350711 (0), in the book since 12/7
+    expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,counters().openJobs.length,counters().openPay])')).toBe('[165,26675,165,24,2400]');   // 24 left: the five Tim put back live 12/7 (Springfield, Branson, Lebanon, Derby, Lawrence 74630)   // 163 / 26,400 plus Old Navy 6708 (275) and Kwik Shop 350711 (0), in the book since 12/7
     // History: the three days
     expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-12-01").map(d=>[d.d,d.n,d.pts]))')).toBe('[["2026-12-03",2,200],["2026-12-02",6,600],["2026-12-01",3,300]]');
     // Bolivar Cellular Sales 108862 is not one of the eleven: still on the run sheet, open, left to shoot
@@ -1278,7 +1276,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     // the removal log: each one dated 12/4 with the day it was shot; the three the Completed tab credits to Cody say so
     const fu = page.locator('#followUp');
     await fu.locator('.rmlog summary').click();
-    await expect(fu.locator('.rmlog .idsrow')).toHaveCount(24);
+    await expect(fu.locator('.rmlog .idsrow')).toHaveCount(23);
     const row = (n: string) => fu.locator('.rmlog .idsrow').filter({ hasText: n });
     await expect(row('Russell 106954 - Neosho, MO')).toContainText('12/4');
     await expect(row('Russell 106954 - Neosho, MO')).toContainText('Shot 12/1 by Tim');
@@ -1379,7 +1377,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await page.clock.setFixedTime(new Date('2026-12-07T18:00:00Z'));
     await open(page, state({ mig: migBut('shot1204', 'shot1207') }));
     expect(await ev(page, 'JSON.stringify([lockOf("' + BOLIVAR + '").d,lockOf("' + BOLIVAR + '").by,J.some(j=>j.id==="' + BOLIVAR + '"),BY["' + BOLIVAR + '"].inv])')).toBe('["2026-12-02","tim",true,"INV-000155"]');
-    expect(await ev(page, 'counters().openJobs.length'), 'the fixture’s 19 left, less Bolivar CS').toBe(18);
+    expect(await ev(page, 'counters().openJobs.length'), 'the fixture’s 24 left, less Bolivar CS').toBe(23);
     // the IDS tab: agreeing days are not asked again; Tim's day against the sheet's is a fix; the three on INV-000153 are a fix, never a new completion
     const fixes = JSON.parse(await ev(page, 'JSON.stringify(datesToReport().filter(l=>IDS_1207.some(r=>r[0]===l.id)).map(l=>[l.id,l.d,(idsSent()[l.id]||{}).d||""]).sort())'));
     expect(fixes).toEqual([
@@ -1404,7 +1402,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
       expect(planned, id + ' is on Priority 1').toContain(id);
     expect(left.length).toBeGreaterThan(0);
     await page.locator('[data-run="final-p2"]').click();
-    expect(await ev(page, 'S.days.filter(d=>d.date>="2026-12-14"&&d.date<="2026-12-17").reduce((t,d)=>t+d.ids.length,0)')).toBe(16);
+    expect(await ev(page, 'S.days.filter(d=>d.date>="2026-12-14"&&d.date<="2026-12-17").reduce((t,d)=>t+d.ids.length,0)')).toBe(17);   // and Derby (12/7)
     expect(await ev(page, 'S.days.find(d=>d.date==="2026-12-21").ids.join()'), 'a day outside the runs stays as it was').toBe(BOLIVAR);
   });
 
@@ -1429,23 +1427,25 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     }
     for (const id of ['2026-6557', '2026-8597', '2026-6398']) expect(await ev(page, 'BY["' + id + '"].inv'), id).toBe('INV-000146');
     expect(await ev(page, 'BY["2026-8597"].hs.includes("INV-000144")'), 'the note on the stop no longer names the voided invoice').toBe(false);
-    // Lawrence and Newton are not on the Completed tab: still open, still off the run sheet, not banked, not "left to shoot"
-    for (const id of ['2026-0747', '2026-5976']) {
+    // Lawrence TCC 74630 was never shot: live, billable and left to shoot (Tim, 12/7)
+    expect(await ev(page, 'J.some(j=>j.id==="2026-0747")&&!LOCKED("2026-0747")&&counters().openJobs.some(j=>j.id==="2026-0747")')).toBe(true);
+    // Newton is not on the Completed tab in this fixture: off the run sheet, not banked, not "left to shoot"
+    for (const id of ['2026-5976']) {
       expect(await ev(page, 'LOCKED("' + id + '")'), id + ' is not banked').toBe(false);
       expect(await ev(page, 'ledgerRows().some(j=>j.id==="' + id + '")||counters().openJobs.some(j=>j.id==="' + id + '")'), id + ' is in neither count').toBe(false);
     }
     // the ledger: Banked (Plan counters), History's points and Score all say the same thing
     expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,allLocks().reduce((t,l)=>t+l.pts,0),counters().openJobs.length])'))
-      .toBe('[165,26675,165,26675,19]');   // +2 on 12/7: Old Navy 6708 (INV-000155, 275) and Kwik Shop 350711 (0 pts) joined the book for their touch-ups. 152 / 25,300 / 30 before the eleven Tim shot 12/1–12/3 (12/4): +11 banked, +1,100 pts, 19 left. 149 / 25,000 / 33 before Rolla, Saint Robert and Sullivan (shot 11/18–19, INV-000154 and INV-000153; off the run sheet 11/30 and 12/2); 148 / 24,900 / 34 until Pratt
+      .toBe('[165,26675,165,26675,24]');   // +2 on 12/7: Old Navy 6708 (INV-000155, 275) and Kwik Shop 350711 (0 pts) joined the book for their touch-ups. 152 / 25,300 / 30 before the eleven Tim shot 12/1–12/3 (12/4): +11 banked, +1,100 pts, 19 left. 149 / 25,000 / 33 before Rolla, Saint Robert and Sullivan (shot 11/18–19, INV-000154 and INV-000153; off the run sheet 11/30 and 12/2); 148 / 24,900 / 34 until Pratt
   });
 
-  test('sync 11/10, Pratt, Rolla, Saint Robert, Sullivan and the eleven: Score reads 152 done, 19 left, 4 on hold of 175 — the weekend’s eight are done, Pratt is IDS’s from 10/13, Rolla and Saint Robert from 11/19, Sullivan from 11/18, the eleven are Tim’s from 12/1–12/3, and Kirkwood is no longer on hold', async ({ page }) => {
+  test('sync 11/10, Pratt, Rolla, Saint Robert, Sullivan and the eleven: Score reads 152 done, 24 left, none on hold, of 176 — the weekend’s eight are done, Pratt is IDS’s from 10/13, Rolla and Saint Robert from 11/19, Sullivan from 11/18, the eleven are Tim’s from 12/1–12/3, and Kirkwood is no longer on hold', async ({ page }) => {
     await noon1204(page);
     await open(page, state({ nav: 'board', mig: migBut('shot1204') }), '#s-board');
     await expect(page.locator('#vzDone')).toHaveText('152');   // 137 on 11/10, plus Pratt (captured 10/13, invoiced 11/14), plus Rolla, Saint Robert and Sullivan (shot 11/18–19, invoiced), plus the eleven Tim shot himself 12/1–12/3 (12/4)
-    await expect(page.locator('#vzLeft')).toHaveText('19');
-    await expect(page.locator('#vzHold')).toHaveText('4');
-    await expect(page.locator('#vzAll')).toHaveText('175');
+    await expect(page.locator('#vzLeft')).toHaveText('24');   // the five on hold are live since 12/7, and Lawrence TCC 74630 is back on the run sheet
+    expect(await page.locator('#vzHold').count() ? await page.locator('#vzHold').innerText() : '0').toBe('0');
+    await expect(page.locator('#vzAll')).toHaveText('176');
     expect(await ev(page, 'HOLD(BY["2026-1430"])||counters().heldJobs.some(j=>j.id==="2026-1430")'), 'Kirkwood TCC 74639 was shot 10/29, so it is not on hold').toBe(false);
     // History shows the days the book had missed
     expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-10-29").map(d=>[d.d,d.n,d.pts]))'))
@@ -1593,7 +1593,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await open(page, state({
       days: [day({ id: 'dnext', date: tomorrow(), ids: [PARK, PERRYVILLE], locked: { at: 1, by: 'tim' } }),
              day({ id: 'dold', date: yesterday(), ids: [MARSHALL] }),
-             // TCC 74630 Lawrence is off the run sheet: its plan day cannot make TCC 132065 Lawrence look scheduled
+             // TCC 74630 Lawrence is a different store: its plan day cannot make TCC 132065 Lawrence look scheduled
              day({ id: 'dlaw', date: shift(2), ids: ['2026-0747'] })],
     }));
     await page.getByRole('button', { name: 'Go Backs' }).click();
@@ -1602,7 +1602,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await expect(page.locator('.gpcard[data-gp="' + PARK + '"] .gpvisit')).toContainText('plan locked');
     await expect(page.locator('.gpcard[data-gp="' + MARSHALL + '"] .gpvisit')).toContainText('No return visit scheduled');   // a day that has gone by plans nothing
     await expect(page.locator('.gpcard[data-gp="' + LAWRENCE_132065 + '"] .gpvisit')).toContainText('No return visit scheduled');
-    expect(await ev(page, 'S.days.find(d=>d.id==="dlaw").ids.length')).toBe(0);
+    expect(await ev(page, 'S.days.find(d=>d.id==="dlaw").ids.length'), 'Lawrence TCC 74630 is a live stop again (12/7)').toBe(1);
   });
 
   test('Go Backs: the known data problems are on the page, not hidden', async ({ page }) => {
