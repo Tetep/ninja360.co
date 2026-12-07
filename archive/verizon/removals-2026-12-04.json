@@ -6,8 +6,8 @@
   "to_reverse": "Delete the stop's id from SHOT_1204 in public/verizon.html. It comes back to every list, count and map. Its lock stays in the saved state (S.locks) on every phone until it is un-shot there; to put the stop back to open, un-shot it first.",
   "not_touched": "The IDS Master Sheet and QuickBooks: nothing was written to either. They were only read.",
   "dates": {
-    "stated_by_tim": "Tue 12/1: Independence KS, Coffeyville, Neosho (12/2: \"I did these three yesterday\"). Wed 12/2: Mountain Grove, West Plains, Houston, Marshfield (the cards he pasted on 12/2).",
-    "to_confirm": "Buffalo, Bolivar (Russell 102759), Cassville and Carthage: Tim named no day for them, only \"three days\". They are dated Thu 12/3. If any was Wed 12/2, change its date in SHOT_1204; the note in the removal log follows it."
+    "stated_by_tim": "Tue 12/1: Independence KS, Coffeyville, Neosho (12/2: \"I did these three yesterday\"). Wed 12/2: Mountain Grove, West Plains, Houston, Marshfield (the cards he pasted on 12/2), and Buffalo and Bolivar (Russell 102759) (12/7: \"Buffalo and Bolivar were 12/2\"). Thu 12/3: Cassville and Carthage (12/7: \"Cassville and Carthage 12/3\").",
+    "note": "Tim gave the day for seven of the eleven on 12/2 and for the other four on 12/7. To change a date, change it in SHOT_1204; the note in the removal log follows it."
   },
   "counts": {
     "removed": 11,
@@ -255,9 +255,9 @@
       "book_status_at_removal": "Open",
       "pts": 100,
       "removed_on": "2026-12-04",
-      "shot_on": "2026-12-03",
+      "shot_on": "2026-12-02",
       "shot_by": "Tim",
-      "date_source": "NOT STATED: dated Thu 12/3 until Tim says otherwise (he said only \"I spent three days\")",
+      "date_source": "Tim, 12/7: \"Buffalo and Bolivar were 12/2\"",
       "row": {
         "id": "2026-6607",
         "n": "Russell 102763 - Buffalo, MO",
@@ -288,9 +288,9 @@
       "book_status_at_removal": "Open",
       "pts": 100,
       "removed_on": "2026-12-04",
-      "shot_on": "2026-12-03",
+      "shot_on": "2026-12-02",
       "shot_by": "Tim",
-      "date_source": "NOT STATED: dated Thu 12/3 until Tim says otherwise (he said only \"I spent three days\")",
+      "date_source": "Tim, 12/7: \"Buffalo and Bolivar were 12/2\"",
       "row": {
         "id": "2026-5167",
         "n": "Russell 102759 - Bolivar, MO",
@@ -323,7 +323,7 @@
       "removed_on": "2026-12-04",
       "shot_on": "2026-12-03",
       "shot_by": "Tim",
-      "date_source": "NOT STATED: dated Thu 12/3 until Tim says otherwise (he said only \"I spent three days\")",
+      "date_source": "Tim, 12/7: \"Cassville and Carthage 12/3\"",
       "row": {
         "id": "2026-5511",
         "n": "Russell 102761 - Cassville, MO",
@@ -356,7 +356,7 @@
       "removed_on": "2026-12-04",
       "shot_on": "2026-12-03",
       "shot_by": "Tim",
-      "date_source": "NOT STATED: dated Thu 12/3 until Tim says otherwise (he said only \"I spent three days\")",
+      "date_source": "Tim, 12/7: \"Cassville and Carthage 12/3\"",
       "row": {
         "id": "2026-6322",
         "n": "Russell 132204 - Carthage, MO",

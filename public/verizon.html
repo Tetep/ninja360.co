@@ -695,7 +695,8 @@ const DATA={"jobs":[{"id":"2026-0000","n":"Target 1821 - Manhattan, KS","a":"800
    12/4 (Tim: "I want to update the Run sheet. I spent three days clearing out these.") adds the eleven he shot himself, Tue 12/1 to Thu 12/3 (SHOT_1204, entered below the table).
    They are banked as SHOT, by Tim, on the day each was shot — the one-time migration shot1204 lays the locks — and off the run sheet. IDS has none of them as shot (the Completed tab
    has Houston, Mountain Grove and West Plains as Cody's 11/19, INV-000153), so the IDS tab lists the dates for Tim to report; archive/verizon/removals-2026-12-04.json has the rows. */
-// 12/4: shot by Tim, Tue 12/1 to Thu 12/3 — [id, the day it was shot]. Tim named the first seven days himself (the three on 12/1, the four on 12/2); Buffalo, Bolivar, Cassville and Carthage are dated Thu 12/3 until he says otherwise.
+// 12/4: shot by Tim, Tue 12/1 to Thu 12/3 — [id, the day it was shot], all from Tim: the three on 12/1 ("I did these three yesterday", 12/2), the four cards he pasted on 12/2,
+// and on 12/7 "Buffalo and Bolivar were 12/2, Cassville and Carthage 12/3".
 const SHOT_1204=[
   ['2026-7264','2026-12-01'],   // Russell 110986 Independence, KS
   ['2026-6188','2026-12-01'],   // Victra 139359 Coffeyville, KS
@@ -704,8 +705,8 @@ const SHOT_1204=[
   ['2026-8615','2026-12-02'],   // Cellular Sales 108861 West Plains, MO
   ['2026-7036','2026-12-02'],   // Russell 102765 Houston, MO
   ['2026-6230','2026-12-02'],   // Victra 120034 Marshfield, MO
-  ['2026-6607','2026-12-03'],   // Russell 102763 Buffalo, MO
-  ['2026-5167','2026-12-03'],   // Russell 102759 Bolivar, MO
+  ['2026-6607','2026-12-02'],   // Russell 102763 Buffalo, MO
+  ['2026-5167','2026-12-02'],   // Russell 102759 Bolivar, MO
   ['2026-5511','2026-12-03'],   // Russell 102761 Cassville, MO
   ['2026-6322','2026-12-03']];  // Russell 132204 Carthage, MO
 const IDS_SAYS_CODY=['2026-5941','2026-8615','2026-7036'];   // the Completed tab and INV-000153 carry these three as Cody's, 11/19; Tim shot them 12/2
@@ -4880,9 +4881,10 @@ function migrate(){
     [['2026-6841','2026-11-18','INV-000153']].forEach(([id,d,inv])=>{ const cur=S.report.sent[id]; if(!BY[id]||(cur&&(cur.at||0)>at))return; S.report.sent[id]={d,inv,at,seed:1} }) }
   // 12/4, Tim: "I want to update the Run sheet. I spent three days clearing out these." The eleven in SHOT_1204 are SHOT — Tim, Tue 12/1 to Thu 12/3 — and off the run sheet (RETIRED). Each gets a
   // field lock on the day it was shot, by Tim, 100 pts. IDS has none of them as shot, so nothing is seeded as sent: the IDS tab lists every date for him to report. Same rules as ids1118, with
-  // one difference: what Tim says today is later than any un-shot he made before saying it, so that lock goes in just after the un-shot and a crew merge keeps it; an un-shot made after he
-  // said so stands. A lock somebody really tapped on another day takes the shoot day, and its stamp comes down to the end of that day so the corrected lock beats a stale one a phone hands back.
-  if(!S.mig.shot1204){ S.mig.shot1204=1; const said=Date.parse('2026-12-04T12:30:00Z');
+  // one difference: what Tim says is later than any un-shot he made before saying it (he said it 12/4 and gave the last four days 12/7), so that lock goes in just after the un-shot and a crew
+  // merge keeps it; an un-shot made after he said so stands. A lock somebody really tapped on another day takes the shoot day, and its stamp comes down to the end of that day so the corrected lock
+  // beats a stale one a phone hands back.
+  if(!S.mig.shot1204){ S.mig.shot1204=1; const said=Date.parse('2026-12-07T13:15:00Z');
     S.locks=S.locks||{}; S.unshot=S.unshot||{};
     SHOT_1204.forEach(([id,date])=>{ const j=BY[id]; if(!j)return;
       const u=S.unshot[id]; if(u&&(u.at||0)>said)return;

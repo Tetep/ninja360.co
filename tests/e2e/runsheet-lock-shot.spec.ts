@@ -1247,11 +1247,12 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
 
   // ── 12/4: Tim shot eleven stops himself, Tue 12/1 to Thu 12/3 — "I want to update the Run sheet. I spent three days clearing out these." ─────────────────────
   // Off the run sheet like the weekend's ten (RETIRED). IDS has none of them as shot, so the book cannot bank them: the migration shot1204 lays a field lock on each, dated the day it
-  // was shot, by Tim. He named 12/1 (the first three) and 12/2 (the next four); Buffalo, Bolivar (Russell 102759), Cassville and Carthage are dated Thu 12/3 until he says otherwise.
+  // was shot, by Tim. He named 12/1 (the first three) and 12/2 (the next four) himself, and on 12/7 gave the rest: "Buffalo and Bolivar were 12/2, Cassville and Carthage 12/3".
   const SHOT_DAY: Record<string, string> = {
     '2026-7264': '2026-12-01', '2026-6188': '2026-12-01', '2026-7301': '2026-12-01',                              // Independence KS, Coffeyville, Neosho
     '2026-5941': '2026-12-02', '2026-8615': '2026-12-02', '2026-7036': '2026-12-02', '2026-6230': '2026-12-02',   // Mountain Grove, West Plains, Houston, Marshfield
-    '2026-6607': '2026-12-03', '2026-5167': '2026-12-03', '2026-5511': '2026-12-03', '2026-6322': '2026-12-03' };  // Buffalo, Bolivar (Russell 102759), Cassville, Carthage
+    '2026-6607': '2026-12-02', '2026-5167': '2026-12-02',                                                         // Buffalo, Bolivar (Russell 102759)
+    '2026-5511': '2026-12-03', '2026-6322': '2026-12-03' };                                                       // Cassville, Carthage
   const ELEVEN = Object.keys(SHOT_DAY);
   const noon1204 = (page: Page) => page.clock.setFixedTime(new Date('2026-12-04T18:00:00Z'));
 
@@ -1270,7 +1271,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     // counted once: the fixture's 152 banked and 30 left (no field locks in it) become 163 and 19
     expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,counters().openJobs.length,counters().openPay])')).toBe('[163,26400,163,19,1900]');
     // History: the three days
-    expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-12-01").map(d=>[d.d,d.n,d.pts]))')).toBe('[["2026-12-03",4,400],["2026-12-02",4,400],["2026-12-01",3,300]]');
+    expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-12-01").map(d=>[d.d,d.n,d.pts]))')).toBe('[["2026-12-03",2,200],["2026-12-02",6,600],["2026-12-01",3,300]]');
     // Bolivar Cellular Sales 108862 is not one of the eleven: still on the run sheet, open, left to shoot
     expect(await ev(page, 'J.some(j=>j.id==="' + BOLIVAR + '")&&NEEDSVISIT(BY["' + BOLIVAR + '"])&&!LOCKED("' + BOLIVAR + '")')).toBe(true);
     // the removal log: each one dated 12/4 with the day it was shot; the three the Completed tab credits to Cody say so
@@ -1281,7 +1282,8 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await expect(row('Russell 106954 - Neosho, MO')).toContainText('12/4');
     await expect(row('Russell 106954 - Neosho, MO')).toContainText('Shot 12/1 by Tim');
     await expect(row('Victra 120034 - Marshfield, MO')).toContainText('Shot 12/2 by Tim');
-    await expect(row('Russell 102763 - Buffalo, MO')).toContainText('Shot 12/3 by Tim');
+    await expect(row('Russell 102763 - Buffalo, MO')).toContainText('Shot 12/2 by Tim');
+    await expect(row('Russell 132204 - Carthage, MO')).toContainText('Shot 12/3 by Tim');
     for (const n of ['Russell 102765 - Houston, MO', 'Russell 102757 - Mountain Grove, MO', 'Cellular Sales 108861 - West Plains, MO']) await expect(row(n)).toContainText('say Cody, 11/19');
     await expect(row('Victra 120034 - Marshfield, MO')).not.toContainText('Cody');
   });
@@ -1299,9 +1301,9 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   });
 
   test('the eleven (12/4): a lock tapped on another day takes the day he shot it; an un-shot made before he said so is beaten, and one made after stands', async ({ page }) => {
-    await noon1204(page);
+    await page.clock.setFixedTime(new Date('2026-12-08T18:00:00Z'));
     const NEOSHO = '2026-7301', COFFEYVILLE = '2026-6188', INDEPENDENCE = '2026-7264', MARSHFIELD = '2026-6230';
-    const tapped = Date.parse('2026-12-02T15:00:00Z'), before = Date.parse('2026-12-03T20:00:00Z'), after = Date.parse('2026-12-04T13:00:00Z');
+    const tapped = Date.parse('2026-12-02T15:00:00Z'), before = Date.parse('2026-12-03T20:00:00Z'), after = Date.parse('2026-12-07T20:00:00Z');   // he said so on 12/4 and gave the last days 12/7 13:15Z
     await open(page, state({
       mig: migBut('shot1204'),
       locks: { [NEOSHO]: { d: '2026-12-02', pts: 100, by: 'tim', with: '', at: tapped, sd: '2026-12-02' } },   // tapped on the 2nd for a stop he shot on the 1st
@@ -1376,7 +1378,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(await ev(page, 'HOLD(BY["2026-1430"])||counters().heldJobs.some(j=>j.id==="2026-1430")'), 'Kirkwood TCC 74639 was shot 10/29, so it is not on hold').toBe(false);
     // History shows the days the book had missed
     expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-10-29").map(d=>[d.d,d.n,d.pts]))'))
-      .toBe('[["2026-12-03",4,400],["2026-12-02",4,400],["2026-12-01",3,300],["2026-11-19",2,200],["2026-11-18",1,100],["2026-11-07",3,300],["2026-11-06",4,400],["2026-11-04",1,100],["2026-10-29",6,600]]');
+      .toBe('[["2026-12-03",2,200],["2026-12-02",6,600],["2026-12-01",3,300],["2026-11-19",2,200],["2026-11-18",1,100],["2026-11-07",3,300],["2026-11-06",4,400],["2026-11-04",1,100],["2026-10-29",6,600]]');
   });
 
   test('sync 11/10: the IDS tab asks only for what the sheet lacks — INV-000150 on the weekend’s eight, and the Kansas four’s Friday date', async ({ page }) => {
