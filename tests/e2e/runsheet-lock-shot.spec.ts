@@ -1433,11 +1433,11 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(await ev(page, 'S.days.find(d=>d.date==="2026-12-21").ids.join()'), 'a day outside the runs stays as it was').toBe(BOLIVAR);
   });
 
-  test('missed (12/7): Junction City 99241, Wichita 74652 and Overland Park 92531 are back on the map as orange touch-ups, still counted done', async ({ page }) => {
+  test('missed (12/7): Junction City 99241, Wichita 74652 and Overland Park 92531 are back on the map as red priority pins, still counted done', async ({ page }) => {
     await open(page, state());
     const MISSED = ['2026-1224', '2026-1225', '2026-1001'];
-    const r = JSON.parse(await ev(page, 'JSON.stringify(' + JSON.stringify(MISSED) + '.map(id=>[TOUCHUP(id),GOBACK(id),BY[id].st]))'));
-    expect(r).toEqual([[true, true, 'Invoiced'], [true, true, 'Invoiced'], [true, true, 'Invoiced']]);   // the money side is unchanged — IDS has them invoiced/paid
+    const r = JSON.parse(await ev(page, 'JSON.stringify(' + JSON.stringify(MISSED) + '.map(id=>[REDPRI(id),TOUCHUP(id),GOBACK(id),mapVisible(day())(BY[id]),BY[id].st]))'));
+    expect(r).toEqual([[true, true, true, true, 'Invoiced'], [true, true, true, true, 'Invoiced'], [true, true, true, true, 'Invoiced']]);   // the money side is unchanged — IDS has them invoiced/paid
     const p2 = JSON.parse(await ev(page, 'JSON.stringify(RUNS.find(r=>r.id==="final-p2").days.map(d=>[d.date,d.ids]))'));
     expect(p2.find((d: any) => d[0] === '2026-12-14')[1]).toContain('2026-1001');
     expect(p2.find((d: any) => d[0] === '2026-12-17')[1]).toEqual(expect.arrayContaining(['2026-1224', '2026-1225']));

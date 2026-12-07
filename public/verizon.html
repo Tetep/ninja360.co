@@ -779,7 +779,7 @@ const GOBACK=id=>punchLeft(id)>0;
 const MISSING_IMG=new Set(['2026-3842','2026-9995','2026-5740','2026-8299','2026-0052','2026-1224','2026-1225','2026-1001']);   // Target 1757, Old Navy 6708, Kearney, Butler, Kwik Shop 350711; Junction City 99241, Wichita 74652 and Overland Park 92531 (missed, Tim 12/7)
 const TOUCHUP=id=>MISSING_IMG.has(id)&&GOBACK(id);
 // PRIORITY RED: a go-back Tim wants shot first. Tim, 12/7: Cellular Sales 98172 Independence MO — "I'm thinking this is a priority shoot. Since 360's, I want pin red."
-const RED_PRIORITY=new Set(['2026-6674']);
+const RED_PRIORITY=new Set(['2026-6674','2026-1001','2026-1224','2026-1225']);   // Independence MO 98172; Overland Park 92531, Junction City 99241, Wichita 74652 (missed) — red (Tim, 12/7)
 const REDPRI=id=>RED_PRIORITY.has(id)&&GOBACK(id);
 /* Work that is shot and off the route board but has no invoice number against it. Tim's
    rule: these come off the route board and onto the invoice list — they must not vanish,
