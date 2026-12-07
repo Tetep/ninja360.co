@@ -12,9 +12,9 @@ const ROUTE = '/verizon.html';
 // The three fixture stops follow the book in verizon.html (the DATA line). Topeka, Marysville and Salina,
 // the September fixtures, were shot and invoiced 10/13 — there is nothing left to plan or go back to on them.
 // (Stockton, MO was the first fixture until 11/9, when it was shot and taken off the run sheet with the weekend's stops; Bolivar
-// takes its place — the same MO-13 run, Open, no onsite date.)
+// takes its place — the same MO-13 run, Open, no onsite date. Buffalo was the second until 12/4: see PERRYVILLE.)
 const BOLIVAR = '2026-7587';    // Cellular Sales 108862 — Bolivar, MO (Open, no onsite date, not loaded in IDS Capture)
-const BUFFALO = '2026-6607';    // Russell 102763 — Buffalo, MO (Open, not loaded — the same MO-13 run as Bolivar)
+const PERRYVILLE = '2026-5855'; // Russell 126595 — Perryville, MO (Open, not loaded, store hours 9–19). Buffalo held this place until 12/4, when it was shot and taken off the run sheet with ten others; no open stop is left on the MO-13 run, so the day is Bolivar and Perryville
 const PARKCITY = '2026-8317';   // Victra 138836 — Park City, KS (Return Owed: shot 9/20, INV-000083, one item owed — the VDS video)
 
 const iso = (d: Date) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -27,7 +27,7 @@ const yesterday = () => shift(-1);
 const dayLabel = (s: string) => { const d = new Date(s + 'T12:00:00'); return d.toLocaleDateString('en-US', { weekday: 'long' }) + ' ' + (d.getMonth() + 1) + '/' + d.getDate(); };
 
 const day = (over: Record<string, unknown> = {}) => ({
-  id: 'dtest', date: tomorrow(), startKey: 'home', startTime: 8, endKey: 'home', ids: [BOLIVAR, BUFFALO],
+  id: 'dtest', date: tomorrow(), startKey: 'home', startTime: 8, endKey: 'home', ids: [BOLIVAR, PERRYVILLE],
   startCharge: 100, crew: null, pace: 'split', ...over,
 });
 
@@ -38,7 +38,7 @@ const MIG = {
   cameron0915: 1, lincoln0925: 1, notshot98172: 1, shoot98172: 1, notsun98172: 1, notshot4049: 1,
   plan1007: 1, vehicle1007: 1, run1008: 1, run1013: 1, run1016: 1, run1020: 1,
   pastruns0926: 12, logmi0926: 1, logmi1006: 1, manhattan0910: 1, manhattan0909: 1, planlock0923: 1, sheetdates1003: 1, sync1021: 1, stl1027: 1, stl1029: 2,
-  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1,
+  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1,
 };
 const migBut = (...skip: string[]) => Object.fromEntries(Object.entries(MIG).filter(([k]) => !skip.includes(k)));
 
@@ -140,7 +140,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(lines.find(l => l.includes('(Loc ' + BOLIVAR + ')'))).toBeTruthy();       // the shot stop is reported…
     expect(lines.find(l => l.startsWith(BOLIVAR))).toBeUndefined();                  // …not asked for
     expect(msg).toContain('PLEASE LOAD IN IDS CAPTURE');
-    expect(lines.find(l => l.startsWith(BUFFALO))).toContain('Buffalo');             // the unshot one is asked for, under its day
+    expect(lines.find(l => l.startsWith(PERRYVILLE))).toContain('Perryville');          // the unshot one is asked for, under its day
     expect(msg).toContain('Tim Petet');
 
     // undo puts back exactly what was there — no confirm, no re-dating
@@ -221,37 +221,37 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   test('↑/↓ move the stop on the row, and Undo of a SHOT puts the stop back where it was', async ({ page }) => {
     const t = today(), AT = Date.now() - 60_000;
     await open(page, state({
-      days: [day({ date: t, ids: [BOLIVAR, BUFFALO, PARKCITY] })], activeDate: t,
+      days: [day({ date: t, ids: [BOLIVAR, PERRYVILLE, PARKCITY] })], activeDate: t,
       locks: { [BOLIVAR]: { d: t, pts: 100, by: 'tim', with: '', at: AT, sd: t } },
       status: { [BOLIVAR]: 'captured' }, by: { [BOLIVAR]: 'tim' },
     }));
     // a shot stop that is NOT at the bottom of the list (a stop added after it, a list cleared…)
-    await page.evaluate(ids => { const w = window as any; w.eval('S.days[0].ids=' + JSON.stringify(ids)); w.render(); }, [BOLIVAR, BUFFALO, PARKCITY]);
-    await page.locator('#stops [data-dn="' + BUFFALO + '"]').click();
-    expect((await saved(page)).days[0].ids).toEqual([PARKCITY, BUFFALO, BOLIVAR]);
-    await page.locator('#stops [data-up="' + BUFFALO + '"]').click();
-    expect((await saved(page)).days[0].ids).toEqual([BUFFALO, PARKCITY, BOLIVAR]);
+    await page.evaluate(ids => { const w = window as any; w.eval('S.days[0].ids=' + JSON.stringify(ids)); w.render(); }, [BOLIVAR, PERRYVILLE, PARKCITY]);
+    await page.locator('#stops [data-dn="' + PERRYVILLE + '"]').click();
+    expect((await saved(page)).days[0].ids).toEqual([PARKCITY, PERRYVILLE, BOLIVAR]);
+    await page.locator('#stops [data-up="' + PERRYVILLE + '"]').click();
+    expect((await saved(page)).days[0].ids).toEqual([PERRYVILLE, PARKCITY, BOLIVAR]);
     // the shot row cannot be moved up into the live ones, and the last live row cannot be moved under it
     await expect(page.locator('#stops [data-up="' + BOLIVAR + '"]')).toBeDisabled();
     await expect(page.locator('#stops [data-dn="' + PARKCITY + '"]')).toBeDisabled();
-    // SHOT sinks Buffalo under the live stops; Undo brings it back to the top, not to "after Park City"
-    await page.locator('#stops [data-shot="' + BUFFALO + '"]').click();
-    expect((await saved(page)).days[0].ids).toEqual([PARKCITY, BUFFALO, BOLIVAR]);
+    // SHOT sinks Perryville under the live stops; Undo brings it back to the top, not to "after Park City"
+    await page.locator('#stops [data-shot="' + PERRYVILLE + '"]').click();
+    expect((await saved(page)).days[0].ids).toEqual([PARKCITY, PERRYVILLE, BOLIVAR]);
     await page.locator('.toast button').click();
-    expect((await saved(page)).days[0].ids).toEqual([BUFFALO, PARKCITY, BOLIVAR]);
-    expect((await saved(page)).locks[BUFFALO]).toBeUndefined();
+    expect((await saved(page)).days[0].ids).toEqual([PERRYVILLE, PARKCITY, BOLIVAR]);
+    expect((await saved(page)).locks[PERRYVILLE]).toBeUndefined();
   });
 
   test('a locked plan cannot be edited through the back doors', async ({ page }) => {
     const B = shift(2);
     await open(page, state({
-      days: [day({ id: 'dA', date: tomorrow(), ids: [BOLIVAR] }), day({ id: 'dB', date: B, ids: [BUFFALO], locked: { at: 1, by: 'tim' } })],
+      days: [day({ id: 'dA', date: tomorrow(), ids: [BOLIVAR] }), day({ id: 'dB', date: B, ids: [PERRYVILLE], locked: { at: 1, by: 'tim' } })],
     }));
     await page.locator('#stops [data-mv]').first().click();        // move Bolivar onto the locked day
     await page.locator('.sheet [data-day="1"]').click();
     await expect(page.locator('.toast')).toContainText('locked');
     const s = await saved(page);
-    expect(s.days.find((d: any) => d.date === B).ids).toEqual([BUFFALO]);
+    expect(s.days.find((d: any) => d.date === B).ids).toEqual([PERRYVILLE]);
     expect(s.days.find((d: any) => d.date === tomorrow()).ids).toEqual([BOLIVAR]);
   });
 
@@ -450,9 +450,9 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
 
   test('Plan starts from today: past days, finished trips and stale route names are gone, and a stop left on a past day is back in the pool', async ({ page }) => {
     await open(page, state({
-      days: [day({ id: 'dPast', date: yesterday(), ids: [BOLIVAR] }), day({ id: 'dNow', date: today(), ids: [BUFFALO] })],
+      days: [day({ id: 'dPast', date: yesterday(), ids: [BOLIVAR] }), day({ id: 'dNow', date: today(), ids: [PERRYVILLE] })],
       active: 1, activeDate: today(),
-      binds: [{ id: '2026-09-25:06:00:W/Cody', date: '2026-09-25', ids: [BUFFALO], stops: 1, shot: 0, pay: 100, net: 100, at: 1 }],
+      binds: [{ id: '2026-09-25:06:00:W/Cody', date: '2026-09-25', ids: [PERRYVILLE], stops: 1, shot: 0, pay: 100, net: 100, at: 1 }],
     }));
     await expect(page.locator('#s-plan .dchip[data-i]')).toHaveCount(1);                       // today only — yesterday is History's
     await expect(page.locator('#s-plan')).not.toContainText('Route bindings');
@@ -463,17 +463,17 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
         pool: G.eval('unscheduled().map(j=>j.id)').includes(tp),
         planned: G.eval('PLANNED("' + tp + '")'),
         map: G.eval('(()=>{const v=mapVisible(day()); return [BY["' + tp + '"],BY["' + ms + '"],BY["2026-4522"]].map(v)})()'),
-      }; }, [BOLIVAR, BUFFALO] as const);
+      }; }, [BOLIVAR, PERRYVILLE] as const);
     expect(r.pool).toBe(true);                    // Bolivar was never shot yesterday — it is back to be picked
     expect(r.planned).toBe(false);
-    expect(r.map).toEqual([true, true, false]);   // Bolivar to pick, Buffalo on the day, Osage City shot 9/24 — not on the map
+    expect(r.map).toEqual([true, true, false]);   // Bolivar to pick, Perryville on the day, Osage City shot 9/24 — not on the map
   });
 
   test('Now: the clock, this device, and the stop in hand — the GPS says you are there, start, stop, complete, on to the next', async ({ page }) => {
     const t = today();
     await page.context().grantPermissions(['geolocation']);
     await page.context().setGeolocation({ latitude: 37.6054, longitude: -93.40684 });   // standing at Cellular Sales 108862, Bolivar (the book's lat/lon)
-    await open(page, state({ days: [day({ date: t, ids: [BOLIVAR, BUFFALO], locked: { at: 1, by: 'tim' } })], activeDate: t, nav: 'today' }), '#s-today');
+    await open(page, state({ days: [day({ date: t, ids: [BOLIVAR, PERRYVILLE], locked: { at: 1, by: 'tim' } })], activeDate: t, nav: 'today' }), '#s-today');
     const card = page.locator('#s-today .nowcard');
     await expect(card.locator('[data-clock]')).toHaveText(/\d{1,2}:\d{2}/);
     const dev = await page.evaluate(() => JSON.parse(localStorage.getItem('ninja360-device') || '{}'));
@@ -492,7 +492,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await page.locator('#nowDone').click();
     await expect(card).toContainText('Heading to');             // on to the next
     await expect(card).toContainText('2 of 2');
-    await expect(card).toContainText('Buffalo');
+    await expect(card).toContainText('Perryville');
     await expect(card).toContainText('mi away');
     s = await saved(page);
     expect(s.locks[BOLIVAR]).toMatchObject({ d: t, dev: dev.id });
@@ -531,7 +531,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await page.route('**/api/journal', r => { posted.push(JSON.parse(r.request().postData() || '{}'));
       r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, id: 'x' + posted.length, at: Date.now() }) }); });
     await open(page, state({
-      days: [day({ date: t, ids: [BOLIVAR, BUFFALO], locked: { at: 1, by: 'tim' } })], activeDate: t,
+      days: [day({ date: t, ids: [BOLIVAR, PERRYVILLE], locked: { at: 1, by: 'tim' } })], activeDate: t,
       locks: { [BOLIVAR]: { d: t, pts: 100, by: 'tim', with: '', at: AT, sd: t } }, status: { [BOLIVAR]: 'captured' }, by: { [BOLIVAR]: 'tim' },
       sync: { key: 'test-crew-key-0925', v: 0, at: 0 },
       nav: 'now',                                            // an old build's tab lands on Today
@@ -540,28 +540,28 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await expect(page.locator('#nav button[data-s="run"]')).toHaveCount(0);
     await expect(page.locator('#s-today .runrow')).toHaveCount(2);
     await expect(page.locator('#s-today .runrow.done')).toHaveCount(1);
-    await expect(page.locator('#s-today .runrow').first()).toContainText('Buffalo');   // the live stop leads, the shot one sinks
-    await expect(page.locator('#s-today [data-shot="' + BUFFALO + '"]')).toBeVisible();
+    await expect(page.locator('#s-today .runrow').first()).toContainText('Perryville');   // the live stop leads, the shot one sinks
+    await expect(page.locator('#s-today [data-shot="' + PERRYVILLE + '"]')).toBeVisible();
     await expect(page.locator('#crewChip')).toContainText('Crew ✓');
-    // GO LIVE: Bolivar shot, Buffalo carried — the journal gets the day, the email is confirmed, the date is marked sent
+    // GO LIVE: Bolivar shot, Perryville carried — the journal gets the day, the email is confirmed, the date is marked sent
     await page.locator('#tGoLive').click();
     await expect(page.locator('.sheet #glGo')).toBeVisible();
-    await expect(page.locator('.sheet input[name="gl-' + BUFFALO + '"][value="carry"]')).toBeChecked();
+    await expect(page.locator('.sheet input[name="gl-' + PERRYVILLE + '"][value="carry"]')).toBeChecked();
     page.once('dialog', d => d.accept());
     await page.locator('.sheet #glGo').click();
     await expect(page.locator('#s-today .golivecard')).toContainText('email ✓ sent');
     expect(posted).toHaveLength(1);
-    expect(posted[0]).toMatchObject({ date: t, carried: [BUFFALO], skipped: [] });
+    expect(posted[0]).toMatchObject({ date: t, carried: [PERRYVILLE], skipped: [] });
     expect(posted[0].shot.map((x: any) => x.id)).toEqual([BOLIVAR]);
     let s = await saved(page);
     expect(s.nav).toBe('today');
-    expect(s.published[t]).toMatchObject({ shot: [BOLIVAR], carried: [BUFFALO], email: 'sent', entry: 'x1' });
+    expect(s.published[t]).toMatchObject({ shot: [BOLIVAR], carried: [PERRYVILLE], email: 'sent', entry: 'x1' });
     expect(s.report.sent[BOLIVAR]).toMatchObject({ d: t });
     // the server refuses → nothing re-published, the first receipt stands, nothing else marked sent
     await page.unroute('**/api/journal');
     await page.route('**/api/journal', r => r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"no-store"}' }));
     await page.locator('#tGoLive').click();
-    await page.locator('.sheet input[name="gl-' + BUFFALO + '"][value="skip"]').check();
+    await page.locator('.sheet input[name="gl-' + PERRYVILLE + '"][value="skip"]').check();
     await page.locator('.sheet #glGo').click();
     await expect(page.locator('.sheet #glStatus')).toContainText('nothing published');
     s = await saved(page);
@@ -620,7 +620,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     who: 'cody', oath: { who: 'cody', at: 1 }, nav: 'today', activeDate: t,
     sync: { key: 'test-crew-key-0925', v: 0, at: 0 },
     report: { to: '', cc: '', sms: '+1 (555) 010-2030', sent: {} },
-    days: [day({ date: t, ids: [BOLIVAR, BUFFALO], driver: 'cody', vehicle: 'own', locked: { at: 1, by: 'tim' } })],
+    days: [day({ date: t, ids: [BOLIVAR, PERRYVILLE], driver: 'cody', vehicle: 'own', locked: { at: 1, by: 'tim' } })],
     locks: { [BOLIVAR]: { d: t, pts: 100, by: 'cody', with: '', at: AT, sd: t } }, status: { [BOLIVAR]: 'captured' }, by: { [BOLIVAR]: 'cody' },
   });
   const stubCrewCopy = (page: Page) => page.route('**/api/state', r => r.request().method() === 'GET'
@@ -702,7 +702,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await page.route('**/api/journal', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ n: 2, entries: [
       { kind: 'signout', by: 'cody', date: t, at: now - 60_000, miles: 312, milesSrc: 'est', shot: [{ id: BOLIVAR, at: 1, d: t }],
         loc: { lat: 37.8175, lon: -96.8829, acc: 30, place: 'El Dorado, KS' }, room: { type: 'hotel', cost: 90, place: 'El Dorado, KS' } },
-      { kind: 'golive', by: 'tim', date: t, at: now - 3600_000, miles: 120, shot: [{ id: BOLIVAR, at: 1, d: t }, { id: BUFFALO, at: 1, d: t }] },
+      { kind: 'golive', by: 'tim', date: t, at: now - 3600_000, miles: 120, shot: [{ id: BOLIVAR, at: 1, d: t }, { id: PERRYVILLE, at: 1, d: t }] },
     ] }) }));
     await open(page, state({ sync: { key: 'test-crew-key-0925', v: 0, at: 0 }, nav: 'now' }), '#s-today');
     await page.locator('#crewChip').click();
@@ -763,7 +763,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   // El Dorado was THURSDAY night (11/5). The 150 follows the room: Cody's Thursday if the phone has one, else the Friday route day.
   test('Cody’s overnight: the room was Thursday night 11/5, so Thursday pays 150 and carries the receipt note; Friday and every other day stay at 125', async ({ page }) => {
     const fri = day({ id: 'dfri', date: '2026-11-06', driver: 'cody', vehicle: 'own', ids: [BOLIVAR], note: 'Kansas run.' });
-    const thu = day({ id: 'dthu', date: '2026-11-05', driver: 'cody', vehicle: 'own', ids: [BUFFALO], note: 'Topeka.' });
+    const thu = day({ id: 'dthu', date: '2026-11-05', driver: 'cody', vehicle: 'own', ids: [PERRYVILLE], note: 'Topeka.' });
     const timThu = day({ id: 'dtim', date: '2026-11-05', ids: [PARKCITY] });
     await open(page, state({ days: [thu, fri, timThu], mig: migBut('ovn1110') }));
     const d = (id: string) => 'S.days.find(x=>x.id==="' + id + '")';
@@ -974,13 +974,14 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   // Potosi, Desloge, Farmington, Poplar Bluff, West Plains, Mountain Grove, Houston, Saint Robert — the shortest order from Rolla home
   const REST = ['2026-4622', '2026-6970', '2026-5006', '2026-8820', '2026-8615', '2026-5941', '2026-7036', '2026-4576'];
   const NINE = [SULLIVAN, '2026-4576', '2026-7036', '2026-5941', '2026-8615', '2026-4622', '2026-6970', '2026-5006', '2026-8820'];   // the one-day plan Tim pasted
-  // Rolla and Saint Robert (11/30) and Sullivan (12/2) are shot and off the run sheet (RETIRED): a plan day never carries them, so today's day is empty and the draft has seven
+  // Rolla and Saint Robert (11/30), Sullivan (12/2) and Houston, Mountain Grove and West Plains (12/4: Tim shot those three 12/2) are shot and off the run sheet (RETIRED): a plan day never carries them, so today's day is empty and the draft has four
   const STROBERT = '2026-4576';
-  const REST_LIVE = REST.filter(id => id !== STROBERT);
+  const SHOT_12_2 = ['2026-7036', '2026-5941', '2026-8615'];   // Houston, Mountain Grove, West Plains: Tim, Wed 12/2
+  const REST_LIVE = REST.filter(id => id !== STROBERT && !SHOT_12_2.includes(id));
   const noon1118 = (page: Page) => page.clock.setFixedTime(new Date('2026-11-18T12:00:00Z'));
   const twoDays = 'JSON.stringify(S.days.filter(d=>d.date==="2026-11-18"||d.date==="2026-11-19").map(d=>[d.date,driverOf(d),d.vehicle,!!d.locked,d.startKey,d.endKey,d.ids]))';
 
-  test('Cody’s trip 11/18: today’s locked plan and the draft for tomorrow — the nine-stop one-day plan is gone, and Sullivan, Rolla and Saint Robert (shot, off the run sheet) are not on either day', async ({ page }) => {
+  test('Cody’s trip 11/18: today’s locked plan and the draft for tomorrow — the nine-stop one-day plan is gone, and Sullivan, Rolla, Saint Robert, Houston, Mountain Grove and West Plains (shot, off the run sheet) are not on either day', async ({ page }) => {
     await noon1118(page);
     const nine = day({ id: 'dnine', date: '2026-11-18', driver: 'cody', vehicle: 'own', ids: NINE, locked: { at: 1, by: 'tim' } });
     const later = day({ id: 'dlater', date: '2026-11-25', ids: [BOLIVAR] });   // somebody else’s later plan stays as it is
@@ -991,11 +992,11 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(await ev(page, 'S.days.some(d=>d.id==="dnine")'), 'the one-day nine-stop plan comes apart').toBe(false);
     expect(await ev(page, 'JSON.stringify(S.days.find(d=>d.id==="dlater").ids)')).toBe(JSON.stringify([BOLIVAR]));
     expect(await ev(page, 'S.days[S.active].date'), 'the app opens on today’s day').toBe('2026-11-18');
-    // Sullivan and Rolla are shot and gone, so nothing is PLANNED today and the IDS update asks for nothing; tomorrow's seven are a draft — unplanned, and IDS is not told
+    // Sullivan and Rolla are shot and gone, so nothing is PLANNED today and the IDS update asks for nothing; tomorrow's four are a draft — unplanned, and IDS is not told
     expect(await ev(page, 'JSON.stringify(' + JSON.stringify([SULLIVAN, ROLLA, ...REST_LIVE]) + '.map(i=>PLANNED(i)))')).toBe(JSON.stringify([false, false, ...REST_LIVE.map(() => false)]));
     expect(await ev(page, 'JSON.stringify(idsNamedNeeds().filter(i=>' + JSON.stringify([SULLIVAN, ROLLA, ...REST]) + '.includes(i)).sort())')).toBe('[]');
     // the ones that came off are remembered on the days that named them
-    expect(await ev(page, 'JSON.stringify([S.days.find(d=>d.date==="2026-11-18").retired.slice().sort(),S.days.find(d=>d.date==="2026-11-19").retired])')).toBe(JSON.stringify([[ROLLA, SULLIVAN].sort(), [STROBERT]]));
+    expect(await ev(page, 'JSON.stringify([S.days.find(d=>d.date==="2026-11-18").retired.slice().sort(),S.days.find(d=>d.date==="2026-11-19").retired])')).toBe(JSON.stringify([[ROLLA, SULLIVAN].sort(), REST.filter(id => !REST_LIVE.includes(id))]));   // the draft remembers West Plains, Mountain Grove, Houston and Saint Robert, in the plan's order
     // the draft says so, and no stop is on two live days
     expect(await ev(page, 'S.days.find(d=>d.date==="2026-11-19").note')).toMatch(/^HYPOTHETICAL/);
     expect(await ev(page, 'JSON.stringify(Object.values(assigned()).length)')).toBe(await ev(page, 'JSON.stringify(Object.keys(assigned()).length)'));
@@ -1012,10 +1013,10 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(await ev(page, twoDays)).toBe(JSON.stringify([
       ['2026-11-18', 'cody', 'own', true, 'home', 'job:2026-4877', []],
       ['2026-11-19', 'cody', 'own', false, 'job:2026-4877', 'home', REST_LIVE]]));
-    expect(await ev(page, 'JSON.stringify(S.days.find(d=>d.id==="dfar").ids)'), 'another day is untouched').toBe(JSON.stringify([BOLIVAR, BUFFALO]));
+    expect(await ev(page, 'JSON.stringify(S.days.find(d=>d.id==="dfar").ids)'), 'another day is untouched').toBe(JSON.stringify([BOLIVAR, PERRYVILLE]));
   });
 
-  test('Cody’s trip 11/18: a Cody day already on 11/19 that carries another stop keeps its note and the stop, and gains the seven', async ({ page }) => {
+  test('Cody’s trip 11/18: a Cody day already on 11/19 that carries another stop keeps its note and the stop, and gains the four', async ({ page }) => {
     await noon1118(page);
     const thu = day({ id: 'dthu', date: '2026-11-19', driver: 'cody', vehicle: 'own', ids: [DEXTER], note: 'Mine.' });
     await open(page, state({ days: [thu], active: 0, activeDate: '2026-11-19', mig: migBut('cody1118plan') }));
@@ -1027,7 +1028,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await noon1118(page);
     const nine = day({ id: 'dnine', date: '2026-11-18', driver: 'cody', vehicle: 'own', ids: NINE });
     await open(page, state({ days: [nine], active: 0, activeDate: '2026-11-18' }));   // every flag applied
-    expect(await ev(page, 'JSON.stringify(S.days.map(d=>[d.id,d.ids.length]))'), 'Sullivan and Saint Robert, off the run sheet, come off the day like they do on any day').toBe('[["dnine",7]]');
+    expect(await ev(page, 'JSON.stringify(S.days.map(d=>[d.id,d.ids.length]))'), 'Sullivan, Saint Robert, Houston, Mountain Grove and West Plains, off the run sheet, come off the day like they do on any day').toBe('[["dnine",4]]');
   });
 
   test('Cody’s overnight: with no Thursday on the phone the Friday route day carries the 150, and the 11/7 note that named Friday night is replaced', async ({ page }) => {
@@ -1045,7 +1046,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   });
 
   test('Cody’s overnight note waits for the day: no Thursday or Friday on the phone sets no flag, and the 125 stands elsewhere', async ({ page }) => {
-    await open(page, state({ days: [day({ id: 'dwed', date: '2026-11-04', driver: 'cody', vehicle: 'own', ids: [BUFFALO] })], mig: migBut('ovn1110') }));
+    await open(page, state({ days: [day({ id: 'dwed', date: '2026-11-04', driver: 'cody', vehicle: 'own', ids: [PERRYVILLE] })], mig: migBut('ovn1110') }));
     expect(await ev(page, '!!S.mig.ovn1110')).toBe(false);
     expect(await ev(page, 'dayCosts(S.days.find(x=>x.id==="dwed")).crew')).toBe(125);
   });
@@ -1124,13 +1125,13 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
 
   test('weekend removal: the ten stops are off the book and the counts, nothing else moved, and the log is on the Plan', async ({ page }) => {
     await open(page, state());
-    expect(await ev(page, 'J.length')).toBe(178);                                 // 191 in the book before the weekend's ten; Rolla and Saint Robert (11/30) and Sullivan (12/2) came off after
-    expect(await ev(page, 'RETIRED_ROWS.length')).toBe(13);                       // the ten, and Rolla, Saint Robert and Sullivan
+    expect(await ev(page, 'J.length')).toBe(167);                                 // 191 in the book before the weekend's ten; Rolla and Saint Robert (11/30), Sullivan (12/2) and the eleven Tim shot himself (12/4) came off after
+    expect(await ev(page, 'RETIRED_ROWS.length')).toBe(24);                       // the ten, Rolla, Saint Robert and Sullivan, and the eleven
     for (const id of WEEKEND) expect(await ev(page, 'J.some(j=>j.id==="' + id + '")'), id + ' is off the book').toBe(false);
     expect(await ev(page, 'J.some(j=>j.id==="' + LAWRENCE_132065 + '")'), 'TCC 132065 Lawrence stays').toBe(true);
     expect(await ev(page, 'J.some(j=>j.id==="' + TOPEKA_RUSSELL + '")'), 'Russell 131502 Topeka stays').toBe(true);
     // 33 stops, 3,300 pts: the book carries the STL run and the weekend banked since the 11/10 sync (the fixture has no field locks, so it read 60 before), and Pratt, which IDS has captured 10/13 (it was the 34th, 3,400 pts)
-    await expect(page.locator('#counters')).toContainText(/LEFT TO SHOOT\s*3,000 pts\s*30 stops/i);   // was 33 stops, 3,300 pts: Rolla and Saint Robert are shot (11/30), and Sullivan (12/2)
+    await expect(page.locator('#counters')).toContainText(/LEFT TO SHOOT\s*1,900 pts\s*19 stops/i);   // was 33 stops, 3,300 pts: Rolla and Saint Robert are shot (11/30), and Sullivan (12/2); the fixture has no field locks, so the eleven Tim shot (12/4) read as neither banked nor left
     // the follow-up section: the two that still need work, in Tim's words
     const fu = page.locator('#followUp');
     await expect(fu).toBeVisible();
@@ -1141,7 +1142,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await expect(fu).toContainText('Images incomplete');
     // the log: what came off, with the date
     await fu.locator('.rmlog summary').click();
-    await expect(fu.locator('.rmlog .idsrow')).toHaveCount(13);
+    await expect(fu.locator('.rmlog .idsrow')).toHaveCount(24);
     for (const id of WEEKEND) await expect(fu.locator('.rmlog')).toContainText(id);
     await expect(fu.locator('.rmlog .idsrow').first()).toContainText('11/9');
   });
@@ -1151,11 +1152,11 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     page.on('pageerror', e => errors.push(e.message));
     const t = today(), AT = new Date(yesterday() + 'T15:00:00').getTime();
     await open(page, state({
-      days: [day({ date: t, ids: ['2026-7375', BOLIVAR, '2026-5976', BUFFALO, '2026-0747'] })], activeDate: t,
+      days: [day({ date: t, ids: ['2026-7375', BOLIVAR, '2026-5976', PERRYVILLE, '2026-0747'] })], activeDate: t,
       locks: { '2026-7375': { d: yesterday(), pts: 100, by: 'cody', with: '', at: AT, sd: yesterday() } },
       notes: { '2026-5976': 'Gate code 4411' },
     }));
-    expect(await ev(page, 'S.days[0].ids.join()')).toBe([BOLIVAR, BUFFALO].join());                  // order kept, the three taken out
+    expect(await ev(page, 'S.days[0].ids.join()')).toBe([BOLIVAR, PERRYVILLE].join());                  // order kept, the three taken out
     expect(await ev(page, 'S.days[0].retired.join()')).toBe(['2026-7375', '2026-5976', '2026-0747'].join());   // and remembered on the day
     expect(await ev(page, 'S.locks["2026-7375"].by'), 'the SHOT tap is kept').toBe('cody');
     expect(await ev(page, 'allLocks().some(l=>l.id==="2026-7375")'), 'and still counted').toBe(true);
@@ -1188,8 +1189,8 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await expect(fu.locator('.rmlog .idsrow').filter({ hasText: 'TCC 122172 - Rolla, MO' })).toContainText('11/30');
     await expect(fu.locator('.rmlog .idsrow').filter({ hasText: 'TCC 122172 - Rolla, MO' })).toContainText('INV-000154');
     await expect(fu.locator('.rmlog .idsrow').filter({ hasText: 'TCC 119743 - Saint Robert, MO' })).toContainText('INV-000153');
-    // Houston, Mountain Grove and West Plains are not shot (Tim, 12/2): still on the run sheet, exactly as they were
-    for (const id of ['2026-7036', '2026-5941', '2026-8615']) expect(await ev(page, 'J.some(j=>j.id==="' + id + '")&&BY["' + id + '"].st==="Open"'), id).toBe(true);
+    // Houston, Mountain Grove and West Plains are not Cody's (Tim, 12/2): the Completed tab still has them as shot 11/19, so the book keeps them Open — and since 12/4 they are off the run sheet, shot by Tim on 12/2
+    for (const id of ['2026-7036', '2026-5941', '2026-8615']) expect(await ev(page, 'BY["' + id + '"].st==="Open"&&RETIRED_ROWS.some(j=>j.id==="' + id + '")'), id).toBe(true);
   });
 
   test('Rolla and Saint Robert (11/30): a saved plan that still names them comes back without them, and a send made after the read stands', async ({ page }) => {
@@ -1225,10 +1226,10 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await fu.locator('.rmlog summary').click();
     await expect(fu.locator('.rmlog .idsrow').filter({ hasText: 'Russell 131454 - Sullivan, MO' })).toContainText('12/2');
     await expect(fu.locator('.rmlog .idsrow').filter({ hasText: 'Russell 131454 - Sullivan, MO' })).toContainText('INV-000153');
-    // Houston, Mountain Grove and West Plains: not shot — on the run sheet, Open, owing a visit, not banked, and not in the removal log
+    // Houston, Mountain Grove and West Plains: not Cody's, so the book does not follow the sheet (still Open, not IDS-banked). Tim shot them himself on 12/2 and they came off the run sheet on 12/4 (see that test)
     for (const id of ['2026-7036', '2026-5941', '2026-8615']) {
-      expect(await ev(page, 'J.some(j=>j.id==="' + id + '")&&BY["' + id + '"].st==="Open"&&NEEDSVISIT(BY["' + id + '"])&&!LOCKED("' + id + '")'), id).toBe(true);
-      expect(await ev(page, 'RETIRED_ROWS.some(j=>j.id==="' + id + '")'), id + ' is not removed').toBe(false);
+      expect(await ev(page, 'BY["' + id + '"].st==="Open"&&!IDSLOCK(BY["' + id + '"])'), id).toBe(true);
+      expect(await ev(page, 'RETIRED_ROWS.some(j=>j.id==="' + id + '")'), id + ' is off the run sheet since 12/4').toBe(true);
     }
   });
 
@@ -1244,6 +1245,98 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(await ev(page, 'S.mig.rm1202')).toBe(1);
   });
 
+  // ── 12/4: Tim shot eleven stops himself, Tue 12/1 to Thu 12/3 — "I want to update the Run sheet. I spent three days clearing out these." ─────────────────────
+  // Off the run sheet like the weekend's ten (RETIRED). IDS has none of them as shot, so the book cannot bank them: the migration shot1204 lays a field lock on each, dated the day it
+  // was shot, by Tim. He named 12/1 (the first three) and 12/2 (the next four) himself, and on 12/7 gave the rest: "Buffalo and Bolivar were 12/2, Cassville and Carthage 12/3".
+  const SHOT_DAY: Record<string, string> = {
+    '2026-7264': '2026-12-01', '2026-6188': '2026-12-01', '2026-7301': '2026-12-01',                              // Independence KS, Coffeyville, Neosho
+    '2026-5941': '2026-12-02', '2026-8615': '2026-12-02', '2026-7036': '2026-12-02', '2026-6230': '2026-12-02',   // Mountain Grove, West Plains, Houston, Marshfield
+    '2026-6607': '2026-12-02', '2026-5167': '2026-12-02',                                                         // Buffalo, Bolivar (Russell 102759)
+    '2026-5511': '2026-12-03', '2026-6322': '2026-12-03' };                                                       // Cassville, Carthage
+  const ELEVEN = Object.keys(SHOT_DAY);
+  const noon1204 = (page: Page) => page.clock.setFixedTime(new Date('2026-12-04T18:00:00Z'));
+
+  test('the eleven (12/4): off the run sheet, banked as Tim’s shots on the days he shot them, counted once, and in the removal log', async ({ page }) => {
+    await noon1204(page);
+    await open(page, state({ mig: migBut('shot1204') }));   // shot1204 runs: it is what banks them
+    expect(await ev(page, 'J.length')).toBe(167);
+    expect(await ev(page, 'RETIRED_ROWS.length')).toBe(24);
+    for (const [id, d] of Object.entries(SHOT_DAY)) {
+      expect(await ev(page, 'J.some(j=>j.id==="' + id + '")'), id + ' is off the run sheet').toBe(false);
+      expect(await ev(page, 'RETIRED_ROWS.some(j=>j.id==="' + id + '")'), id + ' is in the removal table').toBe(true);
+      expect(await ev(page, 'BY["' + id + '"].st'), id + ': IDS has not banked it, so the book still says Open').toBe('Open');
+      expect(await ev(page, 'JSON.stringify((()=>{const l=lockOf("' + id + '");return [l.d,l.by,l.pts,!!l.ids,S.by["' + id + '"]]})())'), id).toBe('["' + d + '","tim",100,false,"tim"]');
+      expect(await ev(page, 'ledgerRows().some(j=>j.id==="' + id + '")&&!counters().openJobs.some(j=>j.id==="' + id + '")'), id + ' is banked and counted, not left to shoot').toBe(true);
+    }
+    // counted once: the fixture's 152 banked and 30 left (no field locks in it) become 163 and 19
+    expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,counters().openJobs.length,counters().openPay])')).toBe('[163,26400,163,19,1900]');
+    // History: the three days
+    expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-12-01").map(d=>[d.d,d.n,d.pts]))')).toBe('[["2026-12-03",2,200],["2026-12-02",6,600],["2026-12-01",3,300]]');
+    // Bolivar Cellular Sales 108862 is not one of the eleven: still on the run sheet, open, left to shoot
+    expect(await ev(page, 'J.some(j=>j.id==="' + BOLIVAR + '")&&NEEDSVISIT(BY["' + BOLIVAR + '"])&&!LOCKED("' + BOLIVAR + '")')).toBe(true);
+    // the removal log: each one dated 12/4 with the day it was shot; the three the Completed tab credits to Cody say so
+    const fu = page.locator('#followUp');
+    await fu.locator('.rmlog summary').click();
+    await expect(fu.locator('.rmlog .idsrow')).toHaveCount(24);
+    const row = (n: string) => fu.locator('.rmlog .idsrow').filter({ hasText: n });
+    await expect(row('Russell 106954 - Neosho, MO')).toContainText('12/4');
+    await expect(row('Russell 106954 - Neosho, MO')).toContainText('Shot 12/1 by Tim');
+    await expect(row('Victra 120034 - Marshfield, MO')).toContainText('Shot 12/2 by Tim');
+    await expect(row('Russell 102763 - Buffalo, MO')).toContainText('Shot 12/2 by Tim');
+    await expect(row('Russell 132204 - Carthage, MO')).toContainText('Shot 12/3 by Tim');
+    for (const n of ['Russell 102765 - Houston, MO', 'Russell 102757 - Mountain Grove, MO', 'Cellular Sales 108861 - West Plains, MO']) await expect(row(n)).toContainText('say Cody, 11/19');
+    await expect(row('Victra 120034 - Marshfield, MO')).not.toContainText('Cody');
+  });
+
+  test('the eleven (12/4): IDS has none of them — nothing is marked sent, the IDS tab lists every date, and the update names the three days', async ({ page }) => {
+    await noon1204(page);
+    await open(page, state({ mig: migBut('shot1204') }));
+    expect(await ev(page, 'JSON.stringify(datesToReport().filter(l=>l.d>="2026-12-01").map(l=>[l.d,l.id]).sort())')).toBe(JSON.stringify(Object.entries(SHOT_DAY).map(([id, d]) => [d, id]).sort()));
+    expect(await ev(page, 'JSON.stringify(' + JSON.stringify(ELEVEN) + '.filter(i=>idsSent()[i]))'), 'nothing is seeded as sent').toBe('[]');
+    const txt: string = await ev(page, 'idsUpdateText()');
+    for (const d of ['2026-12-01', '2026-12-02', '2026-12-03']) expect(txt).toContain('COMPLETED — ' + dayLabel(d).toUpperCase());
+    for (const id of ELEVEN) expect(txt).toContain('(Loc ' + id + ')');
+    // Houston: the Completed tab says Cody, 11/19 — the book does not borrow the sheet's date, it reports Tim's 12/2
+    expect(await ev(page, 'onsiteOf("2026-7036")')).toBe('2026-12-02');
+  });
+
+  test('the eleven (12/4): a lock tapped on another day takes the day he shot it; an un-shot made before he said so is beaten, and one made after stands', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-08T18:00:00Z'));
+    const NEOSHO = '2026-7301', COFFEYVILLE = '2026-6188', INDEPENDENCE = '2026-7264', MARSHFIELD = '2026-6230';
+    const tapped = Date.parse('2026-12-02T15:00:00Z'), before = Date.parse('2026-12-03T20:00:00Z'), after = Date.parse('2026-12-07T20:00:00Z');   // he said so on 12/4 and gave the last days 12/7 13:15Z
+    await open(page, state({
+      mig: migBut('shot1204'),
+      locks: { [NEOSHO]: { d: '2026-12-02', pts: 100, by: 'tim', with: '', at: tapped, sd: '2026-12-02' } },   // tapped on the 2nd for a stop he shot on the 1st
+      unshot: { [COFFEYVILLE]: { at: before, by: 'tim' }, [MARSHFIELD]: { at: after, by: 'tim' } },
+    }));
+    // tapped on another day: it takes the shoot day, and the stamp comes down to the end of that day so it beats a stale copy
+    expect(await ev(page, 'JSON.stringify([S.locks["' + NEOSHO + '"].d,S.locks["' + NEOSHO + '"].sd,S.locks["' + NEOSHO + '"].at<=Date.parse("2026-12-01T23:00:00Z")])')).toBe('["2026-12-01","2026-12-01",true]');
+    // undone before he said so: his word is the later fact, so the lock goes in just after the un-shot — and a crew copy that carries the un-shot cannot take it off again
+    expect(await ev(page, 'S.locks["' + COFFEYVILLE + '"].at')).toBe(before + 1);
+    await page.evaluate(([id, at]) => (window as any).eval('mergeShared({unshot:{"' + id + '":{at:' + at + ',by:"tim"}}})'), [COFFEYVILLE, before] as const);
+    expect(await ev(page, 'LOCKED("' + COFFEYVILLE + '")&&lockOf("' + COFFEYVILLE + '").d')).toBe('2026-12-01');
+    // undone after he said so: that stands — no lock, so the stop is off the run sheet and not counted
+    expect(await ev(page, 'LOCKED("' + MARSHFIELD + '")')).toBe(false);
+    // nothing else in the way: Independence is simply banked on the 1st
+    expect(await ev(page, 'lockOf("' + INDEPENDENCE + '").d')).toBe('2026-12-01');
+    expect(await ev(page, 'S.mig.shot1204')).toBe(1);
+  });
+
+  test('the eleven (12/4): a saved plan that names them comes back without them, remembered on the day; every tab draws; a second boot adds nothing', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await noon1204(page);
+    await open(page, state({ days: [day({ date: '2026-12-04', ids: ['2026-7301', BOLIVAR, '2026-6322', PERRYVILLE] })], activeDate: '2026-12-04', mig: migBut('shot1204') }));
+    expect(await ev(page, 'S.days[0].ids.join()')).toBe([BOLIVAR, PERRYVILLE].join());
+    expect(await ev(page, 'S.days[0].retired.join()'), 'remembered on the day').toBe(['2026-7301', '2026-6322'].join());
+    expect(await ev(page, 'lockOf("2026-7301").d')).toBe('2026-12-01');
+    for (const tab of TABS) { await showTab(page, tab); await page.waitForTimeout(150); }   // every screen still draws
+    await page.reload();
+    expect(await ev(page, 'S.days[0].retired.length'), 'a second boot does not add them twice').toBe(2);
+    expect(await ev(page, 'Object.keys(S.locks).filter(i=>' + JSON.stringify(ELEVEN) + '.includes(i)).length'), 'and lays no second lock').toBe(11);
+    expect(errors, 'no page errors with the eleven in the saved state').toEqual([]);
+  });
+
   // ── 11/10: the book is synced to the IDS Completed tab and to QuickBooks ─────────────────────────────────────────────
   // Tim: "OK, sync". The baked book had last been read from the sheet on 10/22. Missing or on field locks only: the STL run (10/27-29), the
   // weekend's eight. Stale: three 10/20 stops still named INV-000143 to 145, which QuickBooks voided and replaced with INV-000146.
@@ -1254,7 +1347,8 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     '2026-1224': '2026-11-06', '2026-7983': '2026-11-06', '2026-1376': '2026-11-06', '2026-7106': '2026-11-06' };
 
   test('sync 11/10: the book carries the Completed tab — the 10/29 six, the weekend’s eight, INV-000146 on the three 10/20 stops, INV-000150 on the weekend', async ({ page }) => {
-    await open(page, state());
+    await noon1204(page);
+    await open(page, state({ mig: migBut('shot1204') }));   // the eleven Tim shot (12/4) are banked by shot1204
     for (const id of STL_1029)
       expect(await ev(page, 'JSON.stringify([BY["' + id + '"].st,BY["' + id + '"].dt,BY["' + id + '"].inv])'), id).toBe('["Invoiced","2026-10-29","INV-000146"]');
     for (const [id, dt] of Object.entries(WEEKEND_BANKED)) {
@@ -1271,19 +1365,20 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     }
     // the ledger: Banked (Plan counters), History's points and Score all say the same thing
     expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,allLocks().reduce((t,l)=>t+l.pts,0),counters().openJobs.length])'))
-      .toBe('[152,25300,152,25300,30]');   // 149 / 25,000 / 33 before Rolla, Saint Robert and Sullivan (shot 11/18–19, INV-000154 and INV-000153; off the run sheet 11/30 and 12/2); 148 / 24,900 / 34 until Pratt
+      .toBe('[163,26400,163,26400,19]');   // 152 / 25,300 / 30 before the eleven Tim shot 12/1–12/3 (12/4): +11 banked, +1,100 pts, 19 left. 149 / 25,000 / 33 before Rolla, Saint Robert and Sullivan (shot 11/18–19, INV-000154 and INV-000153; off the run sheet 11/30 and 12/2); 148 / 24,900 / 34 until Pratt
   });
 
-  test('sync 11/10, Pratt, Rolla, Saint Robert and Sullivan: Score reads 141 done, 30 left, 4 on hold of 175 — the weekend’s eight are done, Pratt is IDS’s from 10/13, Rolla and Saint Robert from 11/19, Sullivan from 11/18, and Kirkwood is no longer on hold', async ({ page }) => {
-    await open(page, state({ nav: 'board' }), '#s-board');
-    await expect(page.locator('#vzDone')).toHaveText('141');   // 137 on 11/10, plus Pratt (captured 10/13, invoiced 11/14), plus Rolla, Saint Robert and Sullivan (shot 11/18–19, invoiced)
-    await expect(page.locator('#vzLeft')).toHaveText('30');
+  test('sync 11/10, Pratt, Rolla, Saint Robert, Sullivan and the eleven: Score reads 152 done, 19 left, 4 on hold of 175 — the weekend’s eight are done, Pratt is IDS’s from 10/13, Rolla and Saint Robert from 11/19, Sullivan from 11/18, the eleven are Tim’s from 12/1–12/3, and Kirkwood is no longer on hold', async ({ page }) => {
+    await noon1204(page);
+    await open(page, state({ nav: 'board', mig: migBut('shot1204') }), '#s-board');
+    await expect(page.locator('#vzDone')).toHaveText('152');   // 137 on 11/10, plus Pratt (captured 10/13, invoiced 11/14), plus Rolla, Saint Robert and Sullivan (shot 11/18–19, invoiced), plus the eleven Tim shot himself 12/1–12/3 (12/4)
+    await expect(page.locator('#vzLeft')).toHaveText('19');
     await expect(page.locator('#vzHold')).toHaveText('4');
     await expect(page.locator('#vzAll')).toHaveText('175');
     expect(await ev(page, 'HOLD(BY["2026-1430"])||counters().heldJobs.some(j=>j.id==="2026-1430")'), 'Kirkwood TCC 74639 was shot 10/29, so it is not on hold').toBe(false);
     // History shows the days the book had missed
     expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-10-29").map(d=>[d.d,d.n,d.pts]))'))
-      .toBe('[["2026-11-19",2,200],["2026-11-18",1,100],["2026-11-07",3,300],["2026-11-06",4,400],["2026-11-04",1,100],["2026-10-29",6,600]]');
+      .toBe('[["2026-12-03",2,200],["2026-12-02",6,600],["2026-12-01",3,300],["2026-11-19",2,200],["2026-11-18",1,100],["2026-11-07",3,300],["2026-11-06",4,400],["2026-11-04",1,100],["2026-10-29",6,600]]');
   });
 
   test('sync 11/10: the IDS tab asks only for what the sheet lacks — INV-000150 on the weekend’s eight, and the Kansas four’s Friday date', async ({ page }) => {
@@ -1347,7 +1442,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   });
 
   test('QuickBooks import lands on Tim’s day, never on Cody’s plan for the same date', async ({ page }) => {
-    const cody = day({ id: 'dcody', date: '2026-10-14', driver: 'cody', vehicle: 'own', ids: [BUFFALO] });   // Cody’s plan comes FIRST in the list
+    const cody = day({ id: 'dcody', date: '2026-10-14', driver: 'cody', vehicle: 'own', ids: [PERRYVILLE] });   // Cody’s plan comes FIRST in the list
     const tim = day({ id: 'dtim', date: '2026-10-14', ids: [BOLIVAR] });
     await open(page, state({ days: [cody, tim] }));
     const r = JSON.parse(await ev(page, 'JSON.stringify(qbMileage("Date,Type,Trip Purpose,Distance\\n2026-10-14,BUSINESS,x,50.04\\n2026-10-14,UNREVIEWED,y,10\\n2026-10-14,PERSONAL,z,9\\n",true))'));
@@ -1357,7 +1452,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   });
 
   test('the Logged miles box says whose number it is: QuickBooks for Tim, Cody’s count for Cody', async ({ page }) => {
-    const cody = day({ id: 'dcody', date: tomorrow(), driver: 'cody', vehicle: 'own', ids: [BUFFALO] });
+    const cody = day({ id: 'dcody', date: tomorrow(), driver: 'cody', vehicle: 'own', ids: [PERRYVILLE] });
     await open(page, state({ days: [cody, day({ id: 'dtim', date: shift(2) })], active: 0, activeDate: tomorrow() }));
     await expect(page.locator('#fLogMi')).toHaveAttribute('placeholder', 'Cody’s count');
     await page.evaluate(() => (window as any).eval('setDay(1);render()'));
@@ -1425,7 +1520,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   test('Go Backs: a return visit shows as scheduled only when the stop itself is on a plan day that has not passed', async ({ page }) => {
     const PARK = '2026-8317', MARSHALL = '2026-5264';
     await open(page, state({
-      days: [day({ id: 'dnext', date: tomorrow(), ids: [PARK, BUFFALO], locked: { at: 1, by: 'tim' } }),
+      days: [day({ id: 'dnext', date: tomorrow(), ids: [PARK, PERRYVILLE], locked: { at: 1, by: 'tim' } }),
              day({ id: 'dold', date: yesterday(), ids: [MARSHALL] }),
              // TCC 74630 Lawrence is off the run sheet: its plan day cannot make TCC 132065 Lawrence look scheduled
              day({ id: 'dlaw', date: shift(2), ids: ['2026-0747'] })],
@@ -1628,7 +1723,7 @@ test.describe('run sheet — POTENTIAL stores: teal pins on the map, apart from 
 
   test('teal pins, one per place, with a count where a town has several; the map still opens on the route', async ({ page }) => {
     await openMap(page, state());
-    // the opening frame is today's route (Bolivar and Buffalo, MO) — the potential stores do not pull it east
+    // the opening frame is today's route (Bolivar and Perryville, MO) — the potential stores do not pull it east
     expect(await ev(page, 'LMAP.getBounds().contains(BASE)')).toBe(true);
     expect(await ev(page, "LMAP.getBounds().contains(PBY['pot:80617'].ll)")).toBe(false);
     await page.locator('#potFit').click();
