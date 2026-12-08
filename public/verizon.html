@@ -715,7 +715,7 @@ const IDS_1207=[['2026-7264','2026-12-01','INV-000155'],['2026-6188','2026-12-01
   ['2026-5511','2026-12-02','INV-000155'],['2026-5167','2026-12-02','INV-000155'],['2026-7587','2026-12-02','INV-000155'],['2026-6607','2026-12-03','INV-000155'],['2026-6230','2026-12-03','INV-000155'],
   ['2026-7036','2026-11-19','INV-000153'],['2026-5941','2026-11-19','INV-000153'],['2026-8615','2026-11-19','INV-000153']];   // the Completed tab and INV-000153 carry these three as Cody's, 11/19; Tim shot them 12/2
 const RETIRED={
-  '2026-1224':{d:'2026-11-09',why:'Shot this weekend (Tim, 11/9)'},
+  // Junction City Victra 99241 (2026-1224) came off 11/9 as shot; it is back on the run sheet — missed, a red go-back (Tim, 12/8: "I don't see Junction Ks on the map")
   '2026-7983':{d:'2026-11-09',why:'Shot this weekend (Tim, 11/9)',follow:'No VDS uploaded to the assignment (IDS Verizon Feedback tab, read 12/7).'},
   '2026-1376':{d:'2026-11-09',why:'Shot this weekend (Tim, 11/9)'},
   '2026-5976':{d:'2026-11-09',why:'Shot this weekend (Tim, 11/9)',follow:'Images incomplete: IDS showed no 360, and the first check-in is missing its outside shots.'},
@@ -726,7 +726,8 @@ const RETIRED={
   '2026-1339':{d:'2026-11-09',why:'Shot this weekend (Tim, 11/9)',note:'The Completed tab already has it: onsite 11/04/2026, invoicing Fri 11/13.'},
   '2026-4877':{d:'2026-11-30',why:'Shot 11/19 by Cody (Tim, 11/30: "Rolla and St. Robert are shot. Remove from the site")',note:'The Completed tab has it: onsite 11/19/2026, INV-000154.'},
   '2026-4576':{d:'2026-11-30',why:'Shot 11/19 by Cody (Tim, 11/30: "Rolla and St. Robert are shot. Remove from the site")',note:'The Completed tab has it: onsite 11/19/2026, INV-000153.'},
-  '2026-6841':{d:'2026-12-02',why:'Shot 11/18 by Cody (Tim, 12/2: "Sullivan is" shot)',note:'The Completed tab has it: onsite 11/18/2026, INV-000153.'}
+  '2026-6841':{d:'2026-12-02',why:'Shot 11/18 by Cody (Tim, 12/2: "Sullivan is" shot)',note:'The Completed tab has it: onsite 11/18/2026, INV-000153.'},
+  '2026-7168':{d:'2026-12-08',why:'Removed — not doing it (Tim, 12/8: "we removed Highland Ill. That is no longer one we will do")',note:'Never shot. Off the IDS Master Sheet; nothing billed.'}
 };
 SHOT_1204.forEach(([id,d])=>{ RETIRED[id]={d:'2026-12-04',why:'Shot '+d+' by Tim (12/4: "I spent three days clearing out these")',
   note:IDS_SAYS_CODY.includes(id)?'Onsite 11/19 on INV-000153 and the Completed tab; History follows the invoice (Tim, 12/7).':'Shot '+(+d.slice(5,7))+'/'+(+d.slice(8,10))+' by Tim. IDS has not been told.'} });
@@ -1376,9 +1377,9 @@ const RUNS=[
  {id:'final-p0',name:'Touch-ups first · Tue 12/8 · Target, Old Navy, Kearney, Independence + Lawrence',sub:'3 touch-ups from the Missing Imagery tab and Lawrence TCC 74630 (billable) · KC metro · Target 1757 must be done',
   days:[
    {date:'2026-12-08',startKey:'home',startTime:8,endKey:'home',crew:null,ids:['2026-3842','2026-9995','2026-5740','2026-6674','2026-0747'],note:'TOUCH-UPS FIRST, plus Independence MO Cellular Sales 98172 (PRIORITY: missing 360s, red pin) and Lawrence TCC 74630 (new, billable) (Tim, 12/7: "much higher priority. The Target must be done"): Target 1757 ceiling 360s, Old Navy 6708 BOH electrical panels and placards, Kearney Next Gen questions and images. Butler rides the west-central day; Kwik Shop Park City the Kansas day.'}]},
- {id:'final-p1',name:'Priority 1 · the last fifteen · Wed 12/9 – Sat 12/12',sub:'13 stops here (Lawrence and Derby ride other days) · STL & Highland, the Mark Twain loop, then the Ozarks',
+ {id:'final-p1',name:'Priority 1 · the last fourteen · Wed 12/9 – Sat 12/12',sub:'12 stops here (Lawrence and Derby ride other days) · STL, the Mark Twain loop, then the Ozarks',
   days:[
-   {date:'2026-12-09',startKey:'home',startTime:6.5,endKey:'job:2026-8161',crew:null,ids:['2026-7681','2026-7168','2026-8161'],note:'Priority 1, day 1: Fenton, Highland IL, Festus. Night near Festus. (Collinsville and Shiloh are not owed — Tim, 12/7.)'},
+   {date:'2026-12-09',startKey:'home',startTime:6.5,endKey:'job:2026-8161',crew:null,ids:['2026-7681','2026-8161'],note:'Priority 1, day 1: Fenton, Festus. Night near Festus. (Highland IL is removed — Tim, 12/8. Collinsville and Shiloh are not owed — Tim, 12/7.)'},
    {date:'2026-12-10',startKey:'job:2026-8161',startTime:8.5,endKey:'job:2026-8272',crew:null,ids:['2026-4622','2026-6970','2026-5006','2026-5855','2026-8272'],note:'Priority 1, day 2 of 3: Potosi, Desloge, Farmington, Perryville, Cape Girardeau. Night in Cape.'},
    {date:'2026-12-11',startKey:'job:2026-8272',startTime:8.5,endKey:'home',crew:null,ids:['2026-5804','2026-8820'],note:'Priority 1, day 3: Dexter, Poplar Bluff, then home.'},
    {date:'2026-12-12',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-1546','2026-1616','2026-1823'],note:'Priority 1, day 4: the Ozarks — Lebanon TCC 99252, Springfield Victra 97909, Branson Victra 97911 (new 12/7, billable). A Saturday: move it to a weekday if you want.'}]},
@@ -4906,12 +4907,17 @@ function migrate(){
      ['2026-7036','2026-11-19'],['2026-5941','2026-11-19'],['2026-8615','2026-11-19']].forEach(([id,date])=>{ const cur=S.locks[id]; if(!cur)return;
       const stamp=Date.parse(date+'T23:00:00Z'), u=S.unshot&&S.unshot[id];
       cur.d=date; cur.sd=date; if(!(u&&u.at>=stamp)&&cur.at>stamp)cur.at=stamp }) }
-  // 12/7, Tim: "all locations are IN APP" — every stop in the book is loaded in IDS Capture, so none reads "not in app" and nothing waits on IDS
+  // 12/8: Junction City is no longer retired. A phone that laid the 12/17 Kansas day while it was had it set aside on the day (d.retired): put it back where the run had it
+  if(!S.mig.back1224){ S.mig.back1224=1; const X='2026-1224';
+    (S.days||[]).forEach(d=>{ if(!d||!Array.isArray(d.retired)||!d.retired.includes(X))return;
+      d.retired=d.retired.filter(i=>i!==X); if(!Array.isArray(d.ids))d.ids=[];
+      if(!d.ids.includes(X)){ if(d.date==='2026-12-17')d.ids.unshift(X); else d.ids.push(X) } }) }
   // 12/7, Tim: "84120 is not in the app … remove" — IDS has Verizon 84120 once (2026-1388, INV-000038). The 2nd-capture copy is gone from the book; drop what a phone still holds for it
   if(!S.mig.dup84120){ S.mig.dup84120=1; const X='2026-1388-2';
     ['locks','status','by','loaded'].forEach(k=>{ if(S[k]&&typeof S[k]==='object')delete S[k][X] });
     if(S.report&&S.report.sent)delete S.report.sent[X];
     (S.days||[]).forEach(d=>{ if(d&&Array.isArray(d.ids))d.ids=d.ids.filter(i=>i!==X) }) }
+  // 12/7, Tim: "all locations are IN APP" — every stop in the book is loaded in IDS Capture, so none reads "not in app" and nothing waits on IDS
   if(!S.mig.loaded1207){ S.mig.loaded1207=1; S.loaded=S.loaded||{}; J.forEach(j=>{ if(!j.wp)S.loaded[j.id]=1 }) }
   if(!S.mig.shot1207){ S.mig.shot1207=1; const said=Date.parse('2026-12-07T13:15:00Z');
     S.locks=S.locks||{}; S.unshot=S.unshot||{};
