@@ -1363,16 +1363,12 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(await ev(page, 'TOUCHUP("2026-9995")')).toBe(false);
   });
 
-  test('priority (12/7): Independence MO Cellular Sales 98172 (missing 360s) is a red pin and rides the first day', async ({ page }) => {
-    await page.clock.setFixedTime(new Date('2026-12-07T18:00:00Z'));
-    await openMap(page, state({ days: [day({ date: '2026-12-21', ids: [BOLIVAR] })], activeDate: '2026-12-21' }));
-    expect(await ev(page, 'REDPRI("2026-6674")&&mapVisible(day())(BY["2026-6674"])')).toBe(true);
-    await ev(page, 'LMAP.setView([BY["2026-6674"].lat,BY["2026-6674"].lon],13,{animate:false})');
-    await page.waitForTimeout(300);
-    const red = await page.locator('#lmap .npin, #lmap .ndot').evaluateAll(els => els.filter(e => (e as HTMLElement).style.getPropertyValue('--b').trim() === '#D91E18').length);
-    expect(red).toBeGreaterThanOrEqual(1);
-    await page.locator('[data-run="final-p0"]').click();
-    expect(await ev(page, 'S.days.find(d=>d.date==="2026-12-08").ids.includes("2026-6674")')).toBe(true);
+  // 12/7 Tim made Independence MO Cellular Sales 98172 (missing 360s) a red priority pin; he revisited it on the west loop 12/9 (west1209), so it is no longer a pin to drive to
+  test('priority (12/7 → 12/9): Independence MO 98172 rode the touch-ups day as a red priority, and after the 12/9 revisit it is off the map', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-09T23:00:00Z'));
+    await openMap(page, state({ days: [day({ date: '2026-12-21', ids: [BOLIVAR] })], activeDate: '2026-12-21', mig: migBut('west1209') }));
+    expect(await ev(page, 'JSON.stringify([REDPRI("2026-6674"),mapVisible(day())(BY["2026-6674"])])')).toBe('[false,false]');
+    expect(await ev(page, 'RUNS.find(r=>r.id==="final-p0").days[0].ids.includes("2026-6674")'), 'the 12/8 touch-ups run still records it').toBe(true);
   });
 
   test('IDS badge (12/7): a date the sheet already has is not news; every stop is in IDS Capture', async ({ page }) => {
