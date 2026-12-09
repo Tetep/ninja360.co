@@ -38,7 +38,7 @@ const MIG = {
   cameron0915: 1, lincoln0925: 1, notshot98172: 1, shoot98172: 1, notsun98172: 1, notshot4049: 1,
   plan1007: 1, vehicle1007: 1, run1008: 1, run1013: 1, run1016: 1, run1020: 1,
   pastruns0926: 12, logmi0926: 1, logmi1006: 1, manhattan0910: 1, manhattan0909: 1, planlock0923: 1, sheetdates1003: 1, sync1021: 1, stl1027: 1, stl1029: 2,
-  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1, back1224: 1,
+  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1, back1224: 1, cody1209run: 1,
 };
 const migBut = (...skip: string[]) => Object.fromEntries(Object.entries(MIG).filter(([k]) => !skip.includes(k)));
 
@@ -1794,5 +1794,74 @@ test.describe('run sheet — the map: home base, and no POTENTIAL stores (12/7)'
     await page.waitForTimeout(2_500);
     expect(asked.filter(q => q.includes(HOME_CITY) || /Gladstone/.test(q))).toEqual([]);
     expect(await page.content()).not.toMatch(/\d+\s+NE\s+\d+(st|nd|rd|th)\s+Ter/i);
+  });
+});
+
+// ---- 12/9: Cody runs St. Louis to Cape Girardeau, Wed 12/9 to Fri 12/11 (Tim's route email to IDS, 12/8) ----
+test.describe('Cody’s STL to Cape run 12/9 – 12/11', () => {
+  const D1 = ['2026-7681', '2026-8161'];                                         // Fenton, Festus
+  const D2 = ['2026-4622', '2026-6970', '2026-5006', '2026-5855', '2026-8272'];  // Potosi, Desloge, Farmington, Perryville, Cape
+  const D3 = ['2026-5804', '2026-8820'];                                         // Dexter, Poplar Bluff
+  const morning = (page: Page) => page.clock.setFixedTime(new Date('2026-12-09T13:00:00Z'));
+  const three = 'JSON.stringify(S.days.filter(d=>d.date>="2026-12-09"&&d.date<="2026-12-11").map(d=>[d.date,driverOf(d),d.vehicle,!!d.locked,d.startKey,d.endKey,d.ids]))';
+  const WANT = JSON.stringify([
+    ['2026-12-09', 'cody', 'own', true, 'home', 'job:2026-8161', D1],
+    ['2026-12-10', 'cody', 'own', true, 'job:2026-8161', 'job:2026-8272', D2],
+    ['2026-12-11', 'cody', 'own', true, 'job:2026-8272', 'home', D3]]);
+
+  test('Tim’s Priority 1 days become three locked Cody days, in the email’s order, and the Ozarks Saturday stays Tim’s', async ({ page }) => {
+    await morning(page);
+    const p1 = [
+      day({ id: 'dp1', date: '2026-12-09', ids: D1 }),
+      day({ id: 'dp2', date: '2026-12-10', ids: [...D2].reverse() }),
+      day({ id: 'dp3', date: '2026-12-11', ids: D3 }),
+      day({ id: 'dsat', date: '2026-12-12', ids: ['2026-1546', '2026-1616', '2026-1823'] })];
+    await open(page, state({ days: p1, active: 0, activeDate: '2026-12-09', mig: migBut('cody1209run') }));
+    expect(await ev(page, three)).toBe(WANT);
+    expect(await ev(page, 'S.days.some(d=>["dp1","dp2","dp3"].includes(d.id))'), 'Tim’s three days are gone').toBe(false);
+    expect(await ev(page, 'JSON.stringify([driverOf(S.days.find(d=>d.id==="dsat")),S.days.find(d=>d.id==="dsat").ids.length])')).toBe('["tim",3]');
+    expect(await ev(page, 'JSON.stringify(' + JSON.stringify([...D1, ...D2, ...D3]) + '.map(i=>PLANNED(i)))'), 'locked, so all nine are PLANNED').toBe(JSON.stringify(Array(9).fill(true)));
+    expect(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date>="2026-12-09"&&d.date<="2026-12-11").map(d=>coPayOf(d)))'), '$150 a day + $100 a room night').toBe('[250,250,150]');
+    expect(await ev(page, 'S.mig.cody1209run')).toBe(1);
+    await page.reload();
+    expect(await ev(page, three), 'a second boot does not run it again').toBe(WANT);
+  });
+
+  test('on Cody’s phone, signed in as Cody, Today opens on his day 1', async ({ page }) => {
+    await morning(page);
+    await open(page, state({ days: [day({ id: 'dfar', date: '2026-12-21' })], activeDate: '2026-12-21', who: 'cody', oath: { who: 'cody', at: 1 }, mig: migBut('cody1209run') }));
+    expect(await ev(page, three)).toBe(WANT);
+    expect(await ev(page, 'JSON.stringify([todayDay().date,driverOf(todayDay()),todayDay().ids])')).toBe(JSON.stringify(['2026-12-09', 'cody', D1]));
+  });
+
+  test('a SHOT tap already made on Fenton stays, and Fenton rides Cody’s day as shot', async ({ page }) => {
+    await morning(page);
+    const fenton = { d: '2026-12-09', pts: 100, by: 'cody', with: '', at: Date.parse('2026-12-09T12:30:00Z'), sd: '2026-12-09' };
+    await open(page, state({ days: [day({ id: 'dp1', date: '2026-12-09', ids: D1 })], active: 0, activeDate: '2026-12-09', locks: { '2026-7681': fenton }, mig: migBut('cody1209run') }));
+    expect(await ev(page, 'JSON.stringify([shot("2026-7681"),S.locks["2026-7681"].by,S.locks["2026-7681"].d])')).toBe('[true,"cody","2026-12-09"]');
+    expect(await ev(page, 'JSON.stringify(S.days.find(d=>d.date==="2026-12-09").ids.slice().sort())')).toBe(JSON.stringify([...D1].sort()));
+    expect(await ev(page, 'driverOf(S.days.find(d=>d.date==="2026-12-09"))')).toBe('cody');
+  });
+
+  test('a Cody day already on 12/9 keeps its note and miles, and gives back a stop that belongs to another day', async ({ page }) => {
+    await morning(page);
+    const mine = day({ id: 'dcody', date: '2026-12-09', driver: 'cody', vehicle: 'own', ids: [...D1, '2026-5804'], note: 'Mine.', logMi: 120 });
+    await open(page, state({ days: [mine], active: 0, activeDate: '2026-12-09', mig: migBut('cody1209run') }));
+    expect(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date==="2026-12-09").map(d=>[d.id,d.note,d.logMi,d.ids]))')).toBe(JSON.stringify([['dcody', 'Mine.', 120, D1]]));
+    expect(await ev(page, 'JSON.stringify(S.days.find(d=>d.date==="2026-12-11").ids)'), 'Dexter goes to Friday').toBe(JSON.stringify(D3));
+  });
+
+  test('a phone that first opens it on 12/10 does not keep Tim’s 12/9 beside Cody’s', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-10T15:00:00Z'));
+    const p1 = [day({ id: 'dp1', date: '2026-12-09', ids: D1 }), day({ id: 'dp2', date: '2026-12-10', ids: D2 }), day({ id: 'dp3', date: '2026-12-11', ids: D3 })];
+    await open(page, state({ days: p1, active: 1, activeDate: '2026-12-10', mig: migBut('cody1209run') }));
+    expect(await ev(page, three)).toBe(WANT);
+    expect(await ev(page, 'S.days.some(d=>["dp1","dp2","dp3"].includes(d.id))')).toBe(false);
+  });
+
+  test('a device that already applied it leaves the plan as it is', async ({ page }) => {
+    await morning(page);
+    await open(page, state({ days: [day({ id: 'dp1', date: '2026-12-09', ids: D1 })], active: 0, activeDate: '2026-12-09' }));
+    expect(await ev(page, 'JSON.stringify(S.days.map(d=>[d.id,driverOf(d)]))')).toBe('[["dp1","tim"]]');
   });
 });
