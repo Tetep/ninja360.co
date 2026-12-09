@@ -1843,6 +1843,22 @@ test.describe('Cody’s STL to Cape run 12/9 – 12/11', () => {
     expect(await ev(page, 'driverOf(S.days.find(d=>d.date==="2026-12-09"))')).toBe('cody');
   });
 
+  test('a Cody day already on 12/9 keeps its note and miles, and gives back a stop that belongs to another day', async ({ page }) => {
+    await morning(page);
+    const mine = day({ id: 'dcody', date: '2026-12-09', driver: 'cody', vehicle: 'own', ids: [...D1, '2026-5804'], note: 'Mine.', logMi: 120 });
+    await open(page, state({ days: [mine], active: 0, activeDate: '2026-12-09', mig: migBut('cody1209run') }));
+    expect(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date==="2026-12-09").map(d=>[d.id,d.note,d.logMi,d.ids]))')).toBe(JSON.stringify([['dcody', 'Mine.', 120, D1]]));
+    expect(await ev(page, 'JSON.stringify(S.days.find(d=>d.date==="2026-12-11").ids)'), 'Dexter goes to Friday').toBe(JSON.stringify(D3));
+  });
+
+  test('a phone that first opens it on 12/10 does not keep Tim’s 12/9 beside Cody’s', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-10T15:00:00Z'));
+    const p1 = [day({ id: 'dp1', date: '2026-12-09', ids: D1 }), day({ id: 'dp2', date: '2026-12-10', ids: D2 }), day({ id: 'dp3', date: '2026-12-11', ids: D3 })];
+    await open(page, state({ days: p1, active: 1, activeDate: '2026-12-10', mig: migBut('cody1209run') }));
+    expect(await ev(page, three)).toBe(WANT);
+    expect(await ev(page, 'S.days.some(d=>["dp1","dp2","dp3"].includes(d.id))')).toBe(false);
+  });
+
   test('a device that already applied it leaves the plan as it is', async ({ page }) => {
     await morning(page);
     await open(page, state({ days: [day({ id: 'dp1', date: '2026-12-09', ids: D1 })], active: 0, activeDate: '2026-12-09' }));

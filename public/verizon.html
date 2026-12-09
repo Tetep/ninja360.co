@@ -4944,11 +4944,18 @@ function migrate(){
   // 12/9, Tim: Cody runs St. Louis to Cape, Wed 12/9 to Fri 12/11 (CODY_1209). The nine leave every live day they are on (the Priority 1 days, which had Tim driving) and a day left
   // with nothing goes. Three Cody days take them, his own car, LOCKED: the route went to IDS 12/8, so they are PLANNED. A live Cody day already on one of the dates takes the stops and
   // keeps its note. A SHOT tap already made stays: a lock lives on the stop, not the day. Once: Tim or Cody can reorder, move or skip from here and nothing argues with it.
-  if(!S.mig.cody1209run){ S.mig.cody1209run=1; const cur=S.days[S.active], mine=CODY_1209.flatMap(p=>p.ids), emptied=new Set();
-    S.days.forEach(d=>{ if(!d||!Array.isArray(d.ids)||!liveDay(d))return; const n=d.ids.length; d.ids=d.ids.filter(id=>!mine.includes(id)); if(n&&!d.ids.length)emptied.add(d) });
+  // The three dates are handled whether or not they have passed (a phone that first opens this on 12/10 must not keep Tim's 12/9 beside Cody's), and a Cody day already on its
+  // own date is kept, with its note and miles, rather than emptied and made again.
+  if(!S.mig.cody1209run){ S.mig.cody1209run=1; const cur=S.days[S.active], mine=CODY_1209.flatMap(p=>p.ids), emptied=new Set(), DATES=CODY_1209.map(p=>p.date), dateOf={};
+    CODY_1209.forEach(p=>p.ids.forEach(id=>dateOf[id]=p.date));
+    const codyOwn=d=>driverOf(d)==='cody'&&DATES.includes(d.date);
+    S.days.forEach(d=>{ if(!d||!Array.isArray(d.ids))return;
+      if(codyOwn(d)){ d.ids=d.ids.filter(id=>!mine.includes(id)||dateOf[id]===d.date); return }
+      if(!liveDay(d)&&!DATES.includes(d.date))return;
+      const n=d.ids.length; d.ids=d.ids.filter(id=>!mine.includes(id)); if(n&&!d.ids.length)emptied.add(d) });
     S.days=S.days.filter(d=>!emptied.has(d));
     CODY_1209.forEach(p=>{ const ids=p.ids.filter(id=>BY[id]); if(!ids.length)return;
-      const have=S.days.find(x=>x&&x.date===p.date&&driverOf(x)==='cody'&&liveDay(x));
+      const have=S.days.find(x=>x&&x.date===p.date&&driverOf(x)==='cody');
       if(have){ have.ids=ids.concat(have.ids.filter(id=>!ids.includes(id))); if(!have.locked)have.locked={at:Date.parse('2026-12-08T13:50:00Z'),by:'tim'}; return }
       S.days.push(Object.assign(blankDay(p.date),{startKey:p.startKey,startTime:p.startTime,endKey:p.endKey,ids,driver:'cody',vehicle:'own',note:p.note,locked:{at:Date.parse('2026-12-08T13:50:00Z'),by:'tim'}})) });
     const i=cur?S.days.indexOf(cur):-1, t=S.days.findIndex(d=>d.date===todayISO());
