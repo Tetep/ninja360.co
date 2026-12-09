@@ -856,7 +856,7 @@ const driverOf=d=>(d&&d.driver&&CREW[d.driver]&&d.driver!=='tim')?d.driver:'tim'
 // day, so the number holds on every phone whether or not it has the day yet. The room in El Dorado was Thursday night 11/5 (Tim, 11/10),
 // so the day that carries it is Cody's Thursday. A phone with no Cody day on the 5th lets the Kansas route day after the room, Fri 11/6,
 // carry it instead (PAY_CARRY) — one day gets the 150, never both.
-const PAY_RULING={'2026-11-05':{cody:COST.coNight}};
+const PAY_RULING={'2026-11-05':{cody:COST.coNight},'2026-12-09':{cody:250},'2026-12-10':{cody:250},'2026-12-11':{cody:150}};   // 12/9–12/11: $150 a day + $100 a room night (Tim, 12/9)
 const PAY_CARRY={'2026-11-06':'2026-11-05'};
 const coPayOf=d=>{ if(!d||!d.date)return COST.coDay; const who=driverOf(d), pick=k=>{ const r=PAY_RULING[k]; return r&&Number.isFinite(r[who])?r[who]:null };
   const own=pick(d.date); if(own!==null)return own;
@@ -1370,6 +1370,17 @@ const sortDays=()=>{const cur=day(); S.days.sort((a,b)=>(a.date||'9999')<(b.date
    Whole trips, ready to load as days. Both Wichita versions live here so the
    choice is one tap, and switching is one tap too. Loading replaces only the
    days on those dates; everything else on the plan stays. */
+/* 12/9, Tim: Cody runs St. Louis to Cape Girardeau, Wed 12/9 to Fri 12/11, in his own car — the route email Tim sent IDS and Cody on 12/8 (7:50 AM CT,
+   "Proposed route — Wed 12/9 to Fri 12/11 — Verizon, eastern & southeast MO"). Nine stores, two nights out: Festus Wednesday night, Cape Thursday night.
+   The order inside each day is the email's. These are the nine the IDS Master Sheet still has open in Missouri; Highland IL (the calendar's tenth) came off 12/8.
+   Pay (Tim, 12/9): $150 a day plus $100 a night for the room — 250 on Wednesday and Thursday, 150 on Friday (PAY_RULING). */
+const CODY_1209=[
+  {date:'2026-12-09',startKey:'home',startTime:6.5,endKey:'job:2026-8161',crew:null,driver:'cody',vehicle:'own',ids:['2026-7681','2026-8161'],
+   note:'Cody · day 1 of 3 · Fenton, then Festus. Room near Festus tonight. Tap SHOT at each store before you pull out, add a note if anything is off, and Sign out tonight (miles + room).'},
+  {date:'2026-12-10',startKey:'job:2026-8161',startTime:8.5,endKey:'job:2026-8272',crew:null,driver:'cody',vehicle:'own',ids:['2026-4622','2026-6970','2026-5006','2026-5855','2026-8272'],
+   note:'Cody · day 2 of 3 · Potosi, Desloge, Farmington, Perryville, Cape Girardeau. Room in Cape tonight. Store closed or a stop moved? Put it in the stop’s note so Tim sees it.'},
+  {date:'2026-12-11',startKey:'job:2026-8272',startTime:8.5,endKey:'home',crew:null,driver:'cody',vehicle:'own',ids:['2026-5804','2026-8820'],
+   note:'Cody · day 3 of 3 · Dexter, Poplar Bluff, then home. Sign out when you get home.'}];
 const WICH='job:2026-8835';   // Cellular Sales 129021 — the Wichita overnight anchor
 const RUNS=[
  // 12/7 — THE FINAL LEG. Priority 1: the ten Verizon stops left on the IDS Master Sheet (1,000 pts, the only billable work), with the two Metro East go-backs
@@ -1377,11 +1388,9 @@ const RUNS=[
  {id:'final-p0',name:'Touch-ups first · Tue 12/8 · Target, Old Navy, Kearney, Independence + Lawrence',sub:'3 touch-ups from the Missing Imagery tab and Lawrence TCC 74630 (billable) · KC metro · Target 1757 must be done',
   days:[
    {date:'2026-12-08',startKey:'home',startTime:8,endKey:'home',crew:null,ids:['2026-3842','2026-9995','2026-5740','2026-6674','2026-0747'],note:'TOUCH-UPS FIRST, plus Independence MO Cellular Sales 98172 (PRIORITY: missing 360s, red pin) and Lawrence TCC 74630 (new, billable) (Tim, 12/7: "much higher priority. The Target must be done"): Target 1757 ceiling 360s, Old Navy 6708 BOH electrical panels and placards, Kearney Next Gen questions and images. Butler rides the west-central day; Kwik Shop Park City the Kansas day.'}]},
- {id:'final-p1',name:'Priority 1 · the last fourteen · Wed 12/9 – Sat 12/12',sub:'12 stops here (Lawrence and Derby ride other days) · STL, the Mark Twain loop, then the Ozarks',
+ {id:'final-p1',name:'Priority 1 · the last fourteen · Wed 12/9 – Sat 12/12',sub:'12 stops here (Lawrence and Derby ride other days) · Cody: STL to Cape, Wed–Fri, his own car · Tim: the Ozarks Saturday',
   days:[
-   {date:'2026-12-09',startKey:'home',startTime:6.5,endKey:'job:2026-8161',crew:null,ids:['2026-7681','2026-8161'],note:'Priority 1, day 1: Fenton, Festus. Night near Festus. (Highland IL is removed — Tim, 12/8. Collinsville and Shiloh are not owed — Tim, 12/7.)'},
-   {date:'2026-12-10',startKey:'job:2026-8161',startTime:8.5,endKey:'job:2026-8272',crew:null,ids:['2026-4622','2026-6970','2026-5006','2026-5855','2026-8272'],note:'Priority 1, day 2 of 3: Potosi, Desloge, Farmington, Perryville, Cape Girardeau. Night in Cape.'},
-   {date:'2026-12-11',startKey:'job:2026-8272',startTime:8.5,endKey:'home',crew:null,ids:['2026-5804','2026-8820'],note:'Priority 1, day 3: Dexter, Poplar Bluff, then home.'},
+   CODY_1209[0],CODY_1209[1],CODY_1209[2],   // Cody runs these three (Tim's route email, 12/8): see CODY_1209
    {date:'2026-12-12',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-1546','2026-1616','2026-1823'],note:'Priority 1, day 4: the Ozarks — Lebanon TCC 99252, Springfield Victra 97909, Branson Victra 97911 (new 12/7, billable). A Saturday: move it to a weekday if you want.'}]},
  // Priority 2: the go-backs and touch-ups owed on the IDS Verizon Feedback and Missing Imagery tabs (read 12/7), by area. Nothing here is billable.
  {id:'final-p2',name:'Priority 2 · go-backs · Mon 12/14 – Thu 12/17',sub:'go-backs and the touch-ups in four day trips · KC metro, west-central MO, I-70 & north MO, Kansas',
@@ -4932,6 +4941,20 @@ function migrate(){
     IDS_1207.forEach(([id,d,inv])=>{ const cur=S.report.sent[id]; if(!BY[id]||(cur&&(cur.at||0)>at))return; S.report.sent[id]={d,inv,at,seed:1} });
     // Tim, 12/7: Springfield 97909, Branson 97911, Lebanon 99252, Derby 94596 and Lawrence TCC 74630 are "new and in the app, available to bill" — open, loaded in IDS Capture
     ['2026-1616','2026-1823','2026-1546','2026-1237','2026-0747'].forEach(i=>{ if(BY[i])S.loaded[i]=1 }) }
+  // 12/9, Tim: Cody runs St. Louis to Cape, Wed 12/9 to Fri 12/11 (CODY_1209). The nine leave every live day they are on (the Priority 1 days, which had Tim driving) and a day left
+  // with nothing goes. Three Cody days take them, his own car, LOCKED: the route went to IDS 12/8, so they are PLANNED. A live Cody day already on one of the dates takes the stops and
+  // keeps its note. A SHOT tap already made stays: a lock lives on the stop, not the day. Once: Tim or Cody can reorder, move or skip from here and nothing argues with it.
+  if(!S.mig.cody1209run){ S.mig.cody1209run=1; const cur=S.days[S.active], mine=CODY_1209.flatMap(p=>p.ids), emptied=new Set();
+    S.days.forEach(d=>{ if(!d||!Array.isArray(d.ids)||!liveDay(d))return; const n=d.ids.length; d.ids=d.ids.filter(id=>!mine.includes(id)); if(n&&!d.ids.length)emptied.add(d) });
+    S.days=S.days.filter(d=>!emptied.has(d));
+    CODY_1209.forEach(p=>{ const ids=p.ids.filter(id=>BY[id]); if(!ids.length)return;
+      const have=S.days.find(x=>x&&x.date===p.date&&driverOf(x)==='cody'&&liveDay(x));
+      if(have){ have.ids=ids.concat(have.ids.filter(id=>!ids.includes(id))); if(!have.locked)have.locked={at:Date.parse('2026-12-08T13:50:00Z'),by:'tim'}; return }
+      S.days.push(Object.assign(blankDay(p.date),{startKey:p.startKey,startTime:p.startTime,endKey:p.endKey,ids,driver:'cody',vehicle:'own',note:p.note,locked:{at:Date.parse('2026-12-08T13:50:00Z'),by:'tim'}})) });
+    const i=cur?S.days.indexOf(cur):-1, t=S.days.findIndex(d=>d.date===todayISO());
+    S.active=i>=0?i:(t>=0?t:Math.max(0,Math.min(S.active||0,S.days.length-1)));
+    if(!S.days.length)S.days.push(blankDay(''));
+    sortDays() }
   const before=S.days.length; S.days=S.days.filter(d=>!isGhostDay(d));
   if(S.days.length!==before&&!S.days.length)S.days.push(blankDay(''));
   fixRun1116();    // the Monday 11/16 plan day for a run IDS has on 11/13 and 11/14
