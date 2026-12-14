@@ -891,6 +891,10 @@ const shot=id=>{ const j=BY[id];
   // AND somebody standing there tapped SHOT. IDS's own banking never counts as the return.
   if(j&&j.st==='Return Owed')return !GOBACK(id) && !!((S.locks&&S.locks[id])||done(id));
   return !!(S.locks&&S.locks[id]) || done(id) || (j&&IDSLOCK(j)); };
+// ON THE ROUTE: a stop the day still drives to. Not shot, or shot but a go-back is still owed there (a punch list left: Junction City, Wichita,
+// Overland Park 92531, Kearney…), unless it was shot on this very day. Tim, 12/14: the go-back costs the drive and the clock like any other stop —
+// before this, an invoiced go-back read as banked, so the 12/17 Kansas day showed 462 mi done by six when it is 514 mi and near midnight.
+const onRoute=(id,d)=>!shot(id)||(GOBACK(id)&&(lockOf(id)||{}).d!==(d&&d.date));
 /* ---------- TRUTH: the lock ledger ---------- */
 /* A point is TRUE when the location is LOCKED — Tim was there, it is shot, it counts.
    Two ways a job is locked:
@@ -1295,9 +1299,10 @@ function simulate(d){
   const pm=paceMult(d);   // a crew mate shortens every stop
   // A stop he has already shot costs no drive and no clock — the projection is the run that
   // is LEFT. It still counts for pay, and it still shows, at the bottom, marked banked.
+  // A go-back still owed is not done, whatever IDS has invoiced: it is driven (onRoute).
   // History asks for the whole day as driven (allLive), shot stops and all.
   const all=!!d.allLive;
-  const live=d.ids.filter(id=>BY[id]&&(all||!shot(id))), past=all?[]:d.ids.filter(id=>BY[id]&&shot(id));
+  const live=d.ids.filter(id=>BY[id]&&(all||onRoute(id,d))), past=all?[]:d.ids.filter(id=>BY[id]&&!onRoute(id,d));
   live.forEach(id=>{const j=BY[id]; if(!j)return;
     const m=mi(cur,LL(j)), h=drive(m); t+=h; miles+=m; drv+=h;
     range-=m; const low=ev&&range<evReserve(); if(low)lowN++;
@@ -1345,7 +1350,7 @@ function polish(d,seq){let cur=seq.slice(),cs=score(d,cur),g=0;
     if(!bs)break;cur=bs;cs=bc}
   return{seq:cur,sc:cs}}
 function autoOrder(d){
-  const ids=d.ids.filter(id=>!shot(id)), past=d.ids.filter(id=>shot(id));   // never re-route what is shot
+  const ids=d.ids.filter(id=>onRoute(id,d)), past=d.ids.filter(id=>!onRoute(id,d));   // never re-route what is shot (a go-back still owed is routed)
   if(ids.length<2)return ids.concat(past);
   const seeds=[ids,nnTwoOpt(d,ids),ids.slice().sort((a,b)=>BY[a].o-BY[b].o||BY[a].x-BY[b].x)];
   let win=null;seeds.forEach(sd=>{const r=polish(d,sd);if(!win||better(r.sc,win.sc))win=r});
@@ -1356,7 +1361,7 @@ function autoOrder(d){
    re-stamps at the same moment — the crew copy shows the run as it actually stands. */
 function sinkDone(d){
   if(!d||!Array.isArray(d.ids))return false;
-  const next=d.ids.filter(id=>!shot(id)).concat(d.ids.filter(id=>shot(id)));
+  const next=d.ids.filter(id=>onRoute(id,d)).concat(d.ids.filter(id=>!onRoute(id,d)));
   if(next.join()===d.ids.join())return false;
   d.ids=next; return true;
 }
