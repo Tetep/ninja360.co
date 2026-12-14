@@ -1492,6 +1492,24 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(await ev(page, 'JSON.stringify([S.mig.shot1211,S.locks["2026-5855"].d,S.days[0].retired.length])'), 'a second boot changes nothing').toBe('[1,"2026-12-10",2]');
   });
 
+  test('go-backs (12/14): a go-back still owed costs the drive and the clock on its day, even when IDS has it invoiced; once its list is clear, or it is shot that day, it is banked', async ({ page }) => {
+    const JC = '2026-1224', WICHITA = '2026-1225', DERBY = '2026-1237';   // Junction City and Wichita: missed, invoiced, owed (Tim, 12/7); Derby: open
+    const t = '2026-12-17';
+    await open(page, state({ days: [day({ date: t, ids: [JC, WICHITA, DERBY] })], activeDate: t }));
+    const sim = 'JSON.stringify((s=>[s.live,s.past,Math.round(s.miles)])(simulate(S.days[0])))';
+    const all = 'JSON.stringify((s=>[s.live,s.past,Math.round(s.miles)])(simulate(Object.assign({},S.days[0],{allLive:true}))))';
+    expect(await ev(page, 'JSON.stringify([shot("' + JC + '"),GOBACK("' + JC + '"),onRoute("' + JC + '",S.days[0])])'), 'banked by IDS, but the go-back is owed').toBe('[true,true,true]');
+    expect(await ev(page, sim), 'all three are driven').toBe(await ev(page, all));
+    expect(JSON.parse(await ev(page, sim))[0]).toBe(3);
+    // Junction City's list is cleared: it is done and drops out of the drive
+    await ev(page, 'S.punch["' + JC + '"]=BY["' + JC + '"].pl.map(()=>true)');
+    expect(JSON.parse(await ev(page, sim)).slice(0, 2)).toEqual([2, 1]);
+    // Wichita tapped SHOT on this day: banked for the day too
+    await ev(page, 'S.locks["' + WICHITA + '"]={d:"' + t + '",pts:100,by:"tim",with:"",at:Date.parse("' + t + 'T20:00:00Z"),sd:"' + t + '"}');
+    expect(JSON.parse(await ev(page, sim)).slice(0, 2)).toEqual([1, 2]);
+    expect(await ev(page, 'JSON.stringify(autoOrder(S.days[0]))'), 'what is left leads, the banked follow').toBe(JSON.stringify([DERBY, JC, WICHITA]));
+  });
+
   test('84120 (12/7): the 2nd-capture copy is gone from the book, and a phone that still holds it drops it', async ({ page }) => {
     const X = '2026-1388-2';
     await open(page, state({ days: [day({ date: '2026-12-21', ids: [BOLIVAR, X] })], activeDate: '2026-12-21',
