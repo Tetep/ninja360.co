@@ -38,7 +38,7 @@ const MIG = {
   cameron0915: 1, lincoln0925: 1, notshot98172: 1, shoot98172: 1, notsun98172: 1, notshot4049: 1,
   plan1007: 1, vehicle1007: 1, run1008: 1, run1013: 1, run1016: 1, run1020: 1,
   pastruns0926: 12, logmi0926: 1, logmi1006: 1, manhattan0910: 1, manhattan0909: 1, planlock0923: 1, sheetdates1003: 1, sync1021: 1, stl1027: 1, stl1029: 2,
-  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1, back1224: 1, cody1209run: 1, west1209: 1, shot1211: 1, inv157dates: 1,
+  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1, back1224: 1, cody1209run: 1, west1209: 1, shot1211: 1, inv157dates: 1, ids1221: 1,
 };
 const migBut = (...skip: string[]) => Object.fromEntries(Object.entries(MIG).filter(([k]) => !skip.includes(k)));
 
@@ -1500,6 +1500,40 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
       mig: migBut('inv157dates') }));
     expect(await ev(page, 'JSON.stringify([S.locks["2026-5804"].d,S.locks["2026-5804"].sd,S.locks["2026-5804"].at<=Date.parse("2026-12-10T23:00:00Z"),S.locks["2026-8820"].d,S.mig.inv157dates])'))
       .toBe('["2026-12-10","2026-12-10",true,"2026-12-09",1]');
+  });
+
+  test('go-backs (12/14): a go-back still owed costs the drive and the clock on its day, even when IDS has it invoiced; once its list is clear, or it is shot that day, it is banked', async ({ page }) => {
+    const JC = '2026-1224', WICHITA = '2026-1225', DERBY = '2026-1237';   // Junction City and Wichita: missed, invoiced, owed (Tim, 12/7); Derby: open
+    const t = '2026-12-17';
+    await open(page, state({ days: [day({ date: t, ids: [JC, WICHITA, DERBY] })], activeDate: t }));
+    const sim = 'JSON.stringify((s=>[s.live,s.past,Math.round(s.miles)])(simulate(S.days[0])))';
+    const all = 'JSON.stringify((s=>[s.live,s.past,Math.round(s.miles)])(simulate(Object.assign({},S.days[0],{allLive:true}))))';
+    expect(await ev(page, 'JSON.stringify([shot("' + JC + '"),GOBACK("' + JC + '"),onRoute("' + JC + '",S.days[0])])'), 'banked by IDS, but the go-back is owed').toBe('[true,true,true]');
+    expect(await ev(page, sim), 'all three are driven').toBe(await ev(page, all));
+    expect(JSON.parse(await ev(page, sim))[0]).toBe(3);
+    // Junction City's list is cleared: it is done and drops out of the drive
+    await ev(page, 'S.punch["' + JC + '"]=BY["' + JC + '"].pl.map(()=>true)');
+    expect(JSON.parse(await ev(page, sim)).slice(0, 2)).toEqual([2, 1]);
+    // Wichita tapped SHOT on this day: banked for the day too
+    await ev(page, 'S.locks["' + WICHITA + '"]={d:"' + t + '",pts:100,by:"tim",with:"",at:Date.parse("' + t + 'T20:00:00Z"),sd:"' + t + '"}');
+    expect(JSON.parse(await ev(page, sim)).slice(0, 2)).toEqual([1, 2]);
+    expect(await ev(page, 'JSON.stringify(autoOrder(S.days[0]))'), 'what is left leads, the banked follow').toBe(JSON.stringify([DERBY, JC, WICHITA]));
+  });
+
+  test('IDS clears (12/21): Target 1757, Old Navy 6708, Kwik Shop 350711, Kearney and Overland Park 92531 are done — no orange or red pin, no drive, off later plan days, still invoiced', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-21T16:00:00Z'));
+    const FIVE = ['2026-3842', '2026-9995', '2026-0052', '2026-5740', '2026-1001'];
+    const STILL = ['2026-5264', '2026-8947', '2026-1224', '2026-1225'];   // Marshall, Columbia, Junction City, Wichita: not cleared on IDS
+    await open(page, state({ days: [day({ date: '2026-12-15', ids: ['2026-1001', '2026-5264'] }), day({ date: '2026-12-22', ids: ['2026-0052', '2026-1224', '2026-3842'] })],
+      active: 1, activeDate: '2026-12-22', mig: migBut('ids1221') }));
+    expect(await ev(page, 'JSON.stringify(' + JSON.stringify(FIVE) + '.map(i=>[GOBACK(i),TOUCHUP(i),REDPRI(i),LOCKED(i)]))')).toBe(JSON.stringify(FIVE.map(() => [false, false, false, true])));
+    expect(await ev(page, 'JSON.stringify(' + JSON.stringify(STILL) + '.map(i=>GOBACK(i)))'), 'what IDS has not cleared stays owed').toBe(JSON.stringify(STILL.map(() => true)));
+    expect(await ev(page, 'S.days.find(d=>d.date==="2026-12-22").ids.join()'), 'a later day keeps only what is still owed').toBe('2026-1224');
+    expect(await ev(page, 'S.days.find(d=>d.date==="2026-12-15").ids.slice().sort().join()'), 'a past day is history: untouched').toBe(['2026-1001', '2026-5264'].join());
+    expect(await ev(page, 'JSON.stringify((s=>[s.live,s.past])(simulate(S.days.find(d=>d.date==="2026-12-15"))))'), 'a cleared stop costs no drive').toBe('[1,1]');
+    expect(await ev(page, 'GOBACKS.rows.filter(r=>["2026-5740","2026-1001"].includes(r.id)).map(r=>r.status).join()')).toBe('Resolved,Resolved');
+    await page.reload();
+    expect(await ev(page, 'JSON.stringify([S.mig.ids1221,S.days.find(d=>d.date==="2026-12-22").ids])'), 'a second boot changes nothing').toBe('[1,["2026-1224"]]');
   });
 
   test('84120 (12/7): the 2nd-capture copy is gone from the book, and a phone that still holds it drops it', async ({ page }) => {
