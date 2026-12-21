@@ -38,7 +38,7 @@ const MIG = {
   cameron0915: 1, lincoln0925: 1, notshot98172: 1, shoot98172: 1, notsun98172: 1, notshot4049: 1,
   plan1007: 1, vehicle1007: 1, run1008: 1, run1013: 1, run1016: 1, run1020: 1,
   pastruns0926: 12, logmi0926: 1, logmi1006: 1, manhattan0910: 1, manhattan0909: 1, planlock0923: 1, sheetdates1003: 1, sync1021: 1, stl1027: 1, stl1029: 2,
-  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1, back1224: 1, cody1209run: 1, west1209: 1, shot1211: 1,
+  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1, back1224: 1, cody1209run: 1, west1209: 1, shot1211: 1, ids1221: 1,
 };
 const migBut = (...skip: string[]) => Object.fromEntries(Object.entries(MIG).filter(([k]) => !skip.includes(k)));
 
@@ -1402,7 +1402,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(fixes, 'the days are INV-000155’s and INV-000153 is left as is (Tim, 12/7): nothing to fix').toEqual([]);
     expect(await ev(page, 'idsUpdateText()')).not.toContain('COMPLETED — WEDNESDAY 12/2');
     // the go-backs read 12/7: Kearney and Butler from the Missing Imagery tab; McPherson on the follow-up card
-    expect(await ev(page, 'JSON.stringify([GOBACKS.asOf,GOBACK("2026-5740"),GOBACK("2026-8299"),followRows().some(j=>j.id==="2026-7983")])')).toBe('["2026-12-09",true,true,true]');   // Butler is clear only once west1209 runs; this fixture marks it applied (see the west loop test)
+    expect(await ev(page, 'JSON.stringify([GOBACKS.asOf,GOBACK("2026-5740"),GOBACK("2026-8299"),followRows().some(j=>j.id==="2026-7983")])')).toBe('["2026-12-21",true,true,true]');   // Butler is clear only once west1209 runs; this fixture marks it applied (see the west loop test)
   });
 
   test('Tim’s answers (12/7): a phone that laid his earlier days moves them to the invoices’ days — INV-000155’s, and 11/19 for the three on INV-000153', async ({ page }) => {
@@ -1426,7 +1426,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
       expect(left, id + ' is shot, not left to shoot').not.toContain(id);
     expect(left).toEqual(expect.arrayContaining(['2026-1546', '2026-1616', '2026-1823']));
     await page.locator('[data-run="final-p2"]').click();
-    expect(await ev(page, 'S.days.filter(d=>d.date>="2026-12-14"&&d.date<="2026-12-17").reduce((t,d)=>t+d.ids.length,0)')).toBe(14);   // less the west-central MO four, done 12/9   // and Derby; less Clay Center (not owed) and Independence MO (moved to the first day as a red priority) — 12/7; plus the three Tim missed
+    expect(await ev(page, 'S.days.filter(d=>d.date>="2026-12-14"&&d.date<="2026-12-17").reduce((t,d)=>t+d.ids.length,0)')).toBe(12);   // less Overland Park 92531 and Kwik Shop 350711, cleared on IDS (12/21);   // less the west-central MO four, done 12/9   // and Derby; less Clay Center (not owed) and Independence MO (moved to the first day as a red priority) — 12/7; plus the three Tim missed
     expect(await ev(page, 'S.days.find(d=>d.date==="2026-12-21").ids.join()'), 'a day outside the runs stays as it was').toBe(BOLIVAR);
   });
 
@@ -1436,7 +1436,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     const r = JSON.parse(await ev(page, 'JSON.stringify(' + JSON.stringify(MISSED) + '.map(id=>[REDPRI(id),TOUCHUP(id),GOBACK(id),mapVisible(day())(BY[id]),BY[id].st]))'));
     expect(r).toEqual([[true, true, true, true, 'Invoiced'], [true, true, true, true, 'Invoiced'], [true, true, true, true, 'Invoiced']]);   // the money side is unchanged — IDS has them invoiced/paid
     const p2 = JSON.parse(await ev(page, 'JSON.stringify(RUNS.find(r=>r.id==="final-p2").days.map(d=>[d.date,d.ids]))'));
-    expect(p2.find((d: any) => d[0] === '2026-12-14')[1]).toContain('2026-1001');
+    expect(p2.find((d: any) => d[0] === '2026-12-14')[1]).not.toContain('2026-1001');   // Overland Park 92531 was re-shot 12/11 and is Resolved on IDS (12/21): off the run
     expect(p2.find((d: any) => d[0] === '2026-12-17')[1]).toEqual(expect.arrayContaining(['2026-1224', '2026-1225']));
   });
 
@@ -1508,6 +1508,22 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await ev(page, 'S.locks["' + WICHITA + '"]={d:"' + t + '",pts:100,by:"tim",with:"",at:Date.parse("' + t + 'T20:00:00Z"),sd:"' + t + '"}');
     expect(JSON.parse(await ev(page, sim)).slice(0, 2)).toEqual([1, 2]);
     expect(await ev(page, 'JSON.stringify(autoOrder(S.days[0]))'), 'what is left leads, the banked follow').toBe(JSON.stringify([DERBY, JC, WICHITA]));
+  });
+
+  test('IDS clears (12/21): Target 1757, Old Navy 6708, Kwik Shop 350711, Kearney and Overland Park 92531 are done — no orange or red pin, no drive, off later plan days, still invoiced', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-21T16:00:00Z'));
+    const FIVE = ['2026-3842', '2026-9995', '2026-0052', '2026-5740', '2026-1001'];
+    const STILL = ['2026-5264', '2026-8947', '2026-1224', '2026-1225'];   // Marshall, Columbia, Junction City, Wichita: not cleared on IDS
+    await open(page, state({ days: [day({ date: '2026-12-15', ids: ['2026-1001', '2026-5264'] }), day({ date: '2026-12-22', ids: ['2026-0052', '2026-1224', '2026-3842'] })],
+      active: 1, activeDate: '2026-12-22', mig: migBut('ids1221') }));
+    expect(await ev(page, 'JSON.stringify(' + JSON.stringify(FIVE) + '.map(i=>[GOBACK(i),TOUCHUP(i),REDPRI(i),LOCKED(i)]))')).toBe(JSON.stringify(FIVE.map(() => [false, false, false, true])));
+    expect(await ev(page, 'JSON.stringify(' + JSON.stringify(STILL) + '.map(i=>GOBACK(i)))'), 'what IDS has not cleared stays owed').toBe(JSON.stringify(STILL.map(() => true)));
+    expect(await ev(page, 'S.days.find(d=>d.date==="2026-12-22").ids.join()'), 'a later day keeps only what is still owed').toBe('2026-1224');
+    expect(await ev(page, 'S.days.find(d=>d.date==="2026-12-15").ids.slice().sort().join()'), 'a past day is history: untouched').toBe(['2026-1001', '2026-5264'].join());
+    expect(await ev(page, 'JSON.stringify((s=>[s.live,s.past])(simulate(S.days.find(d=>d.date==="2026-12-15"))))'), 'a cleared stop costs no drive').toBe('[1,1]');
+    expect(await ev(page, 'GOBACKS.rows.filter(r=>["2026-5740","2026-1001"].includes(r.id)).map(r=>r.status).join()')).toBe('Resolved,Resolved');
+    await page.reload();
+    expect(await ev(page, 'JSON.stringify([S.mig.ids1221,S.days.find(d=>d.date==="2026-12-22").ids])'), 'a second boot changes nothing').toBe('[1,["2026-1224"]]');
   });
 
   test('84120 (12/7): the 2nd-capture copy is gone from the book, and a phone that still holds it drops it', async ({ page }) => {
@@ -1679,15 +1695,15 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await page.getByRole('button', { name: 'Go Backs' }).click();
     const chip = (k: string) => page.locator('#s-gobacks [data-gpf="' + k + '"]');
     await expect(chip('out')).toHaveAttribute('aria-pressed', 'true');
-    await expect(gpCards(page)).toHaveCount(14);   // 10 Outstanding, Kearney from the Missing Imagery tab, and the three Tim missed (12/7); the west-loop five are Resolved (12/9)
-    await expect(page.locator('#gpList .gppill.out')).toHaveCount(14);
+    await expect(gpCards(page)).toHaveCount(12);   // 10 Outstanding, and Junction City and Wichita, which Tim missed (12/7); Kearney and Overland Park 92531 are Resolved on IDS (12/21), the west-loop five (12/9)
+    await expect(page.locator('#gpList .gppill.out')).toHaveCount(12);
     const lawrence = page.locator('.gpcard[data-gp="' + LAWRENCE_132065 + '"]');
     await expect(lawrence).toContainText('TCC 132065 - Lawrence, KS');
     await expect(lawrence).toContainText('Missed the Sidewalk sign');
     await expect(lawrence).toContainText('Outstanding');
     await expect(lawrence).toContainText('No return visit scheduled');
     await chip('res').click();
-    await expect(gpCards(page)).toHaveCount(6);   // Salina, and the west-loop five Tim revisited 12/9
+    await expect(gpCards(page)).toHaveCount(8);   // Salina, the west-loop five Tim revisited 12/9, and Kearney and Overland Park 92531 (Resolved on IDS, 12/21)
     await expect(page.locator('.gpcard[data-gp="2026-8093"]')).toContainText('Victra 109861 - Salina, KS');
     await expect(page.locator('.gpcard[data-gp="2026-8093"]')).toContainText('Resolved');
     for (const id of ['2026-7142', '2026-8299', '2026-7761', '2026-6674', '2026-5436'])
@@ -1697,13 +1713,13 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await chip('all').click();
     await expect(gpCards(page)).toHaveCount(23);
     await chip('out').click();
-    await expect(gpCards(page)).toHaveCount(14);   // 10 Outstanding, Kearney from the Missing Imagery tab, and the three Tim missed (12/7); the west-loop five are Resolved (12/9)
+    await expect(gpCards(page)).toHaveCount(12);   // 10 Outstanding, and Junction City and Wichita, which Tim missed (12/7); Kearney and Overland Park 92531 are Resolved on IDS (12/21), the west-loop five (12/9)
     // closing and opening again lands back on Outstanding
     await chip('all').click();
     await page.locator('#gpBack').click();
     await page.getByRole('button', { name: 'Go Backs' }).click();
     await expect(chip('out')).toHaveAttribute('aria-pressed', 'true');
-    await expect(gpCards(page)).toHaveCount(14);   // 10 Outstanding, Kearney from the Missing Imagery tab, and the three Tim missed (12/7); the west-loop five are Resolved (12/9)
+    await expect(gpCards(page)).toHaveCount(12);   // 10 Outstanding, and Junction City and Wichita, which Tim missed (12/7); Kearney and Overland Park 92531 are Resolved on IDS (12/21), the west-loop five (12/9)
   });
 
   test('Go Backs: a return visit shows as scheduled only when the stop itself is on a plan day that has not passed', async ({ page }) => {
@@ -1766,7 +1782,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   test('Go Backs: a link made for the page opens it, and an ordinary link does not', async ({ page }) => {
     await open(page, state(), '#s-gobacks', ROUTE + '?page=gobacks');
     await expect(page.locator('#s-gobacks h2')).toHaveText('Go Backs');
-    await expect(gpCards(page)).toHaveCount(14);   // 10 Outstanding, Kearney from the Missing Imagery tab, and the three Tim missed (12/7); the west-loop five are Resolved (12/9)
+    await expect(gpCards(page)).toHaveCount(12);   // 10 Outstanding, and Junction City and Wichita, which Tim missed (12/7); Kearney and Overland Park 92531 are Resolved on IDS (12/21), the west-loop five (12/9)
     const p2 = await page.context().newPage();
     await p2.goto(ROUTE, { waitUntil: 'domcontentloaded' });
     await expect(p2.locator('#s-plan')).toBeVisible();
