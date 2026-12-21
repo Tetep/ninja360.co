@@ -794,6 +794,8 @@ const GOBACK=id=>punchLeft(id)>0;
    priority. The Target must be done." Orange on the Plan map, shown whatever their status, until the punch list is clear. */
 const MISSING_IMG=new Set(['2026-3842','2026-9995','2026-5740','2026-8299','2026-0052','2026-1224','2026-1225','2026-1001']);   // Target 1757, Old Navy 6708, Kearney, Butler, Kwik Shop 350711; Junction City 99241, Wichita 74652 and Overland Park 92531 (missed, Tim 12/7)
 const TOUCHUP=id=>MISSING_IMG.has(id)&&GOBACK(id);
+// Resolved on the IDS Missing Imagery tab, read 12/21 (Tim: "Clear five, push live"): Target 1757, Old Navy 6708, Kwik Shop 350711, Kearney 127965, Overland Park 92531 — see ids1221
+const IDS_CLEAR_1221=['2026-3842','2026-9995','2026-0052','2026-5740','2026-1001'];
 // PRIORITY RED: a go-back Tim wants shot first. Tim, 12/7: Cellular Sales 98172 Independence MO — "I'm thinking this is a priority shoot. Since 360's, I want pin red."
 const RED_PRIORITY=new Set(['2026-6674','2026-1001','2026-1224','2026-1225']);   // Independence MO 98172; Overland Park 92531, Junction City 99241, Wichita 74652 (missed) — red (Tim, 12/7)
 const REDPRI=id=>RED_PRIORITY.has(id)&&GOBACK(id);
@@ -1414,9 +1416,9 @@ const RUNS=[
  // Priority 2: the go-backs and touch-ups owed on the IDS Verizon Feedback and Missing Imagery tabs (read 12/7), by area. Nothing here is billable.
  {id:'final-p2',name:'Priority 2 · go-backs · Mon 12/14 – Thu 12/17',sub:'go-backs and the touch-ups in three day trips · KC metro, I-70 & north MO, Kansas (west-central MO done 12/9)',
   days:[
-   {date:'2026-12-14',startKey:'home',startTime:8,endKey:'home',crew:null,ids:['2026-1668','2026-5565','2026-1001','2026-5694','2026-5092'],note:'Priority 2 — KC metro: Kansas City (welcome tower), Overland Park and Olathe (VDS loop), Overland Park Verizon 92531 (TOUCH-UP: missed, Tim 12/7), Lawrence (sidewalk sign).'},
+   {date:'2026-12-14',startKey:'home',startTime:8,endKey:'home',crew:null,ids:['2026-1668','2026-5565','2026-5694','2026-5092'],note:'Priority 2 — KC metro: Kansas City (welcome tower), Overland Park and Olathe (VDS loop), Lawrence (sidewalk sign). (Overland Park Verizon 92531 is done: re-shot 12/11, Resolved on IDS 12/15.)'},
    {date:'2026-12-16',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-5264','2026-8947','2026-5479','2026-5952'],note:'Priority 2 — I-70 and north MO: Marshall (VDS reshoot, aisle fixtures), Columbia (VDS loop), Moberly (interior VDS), Kirksville (VDS inside, aisle fixtures).'},
-   {date:'2026-12-17',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-1224','2026-8317','2026-0052','2026-1225','2026-1237'],note:'Priority 2 — Kansas: Junction City Victra 99241 and Wichita Verizon 74652 (TOUCH-UP: missed, Tim 12/7), Derby Victra 94596 (new, billable), Kwik Shop 350711 Park City (TOUCH-UP: roof HVAC units and roof 360s), Park City Victra (VDS). McPherson (no VDS uploaded) is on the follow-up card.'}]},
+   {date:'2026-12-17',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-1224','2026-8317','2026-1225','2026-1237'],note:'Priority 2 — Kansas: Junction City Victra 99241 and Wichita Verizon 74652 (TOUCH-UP: missed, Tim 12/7), Derby Victra 94596 (new, billable), Park City Victra (VDS). (Kwik Shop 350711 is done: roof Resolved on IDS.) McPherson (no VDS uploaded) is on the follow-up card.'}]},
  // The trip as booked and as IDS loaded it: Friday 9/18 to Sunday 9/20, solo, room in
  // Wichita Friday and Saturday nights. Every stop below is confirmed in IDS Capture by
  // Michelle on 9/17, so nothing should be missing at the store.
@@ -2306,7 +2308,7 @@ function jobSheet(id){
 }
 /* ================= PLAN ================= */
 let F={q:'',st:'',cl:'',jst:'',app:'',sort:'near'};
-const GOBACKS={asOf:'2026-12-09',rows:[
+const GOBACKS={asOf:'2026-12-21',rows:[
   {"loc":"Verizon 74624 - Kansas City, MO","item":"Image taken of the Welcome Tower is Incorrect - Taken was a Tablet with a Welcome Check in. Should be a large Tower sign.","status":"Outstanding","id":"2026-1668"},
   {"loc":"TCC 132065 - Lawrence, KS","item":"Missed the Sidewalk sign","status":"Outstanding","id":"2026-5092","flag":"A different store from TCC 74630 - Lawrence, KS, which was on the weekend run and is now off the run sheet. This one is still an outstanding go-back."},
   {"loc":"Victra 109861 - Salina, KS","item":"Missed both the Exterior signage on the building as well as the monument sign and Welcome Tower","status":"Resolved","id":"2026-8093","flag":"Marked Resolved here, but the Completed tab still says “return trip needed” (its note: missed exterior, monument and welcome-tower signage)."},
@@ -2325,9 +2327,9 @@ const GOBACKS={asOf:'2026-12-09',rows:[
   {"loc":"Wireless Zone 125062 - Granite City, IL","item":"Welcome tower and Fios Poster","status":"","id":"2026-7091","note":"No return trip needed"},
   {"loc":"TCC 118085 - Collinsville, IL","item":"Missing VDS video","status":"","id":"2026-6003","note":"Not owed (Tim, 12/7)"},
   {"loc":"TCC 138618 - Shiloh, IL","item":"Missing VDS video","status":"","id":"2026-8571","note":"Not owed (Tim, 12/7)"},
-  {"loc":"Wireless Zone 127965 - Kearney, MO","item":"Missed Next Gen Questions and images - is a next gen store.","status":"Outstanding","id":"2026-5740","note":"IDS Missing Imagery tab, notified 12/2"},
+  {"loc":"Wireless Zone 127965 - Kearney, MO","item":"Missed Next Gen Questions and images - is a next gen store.","status":"Resolved","id":"2026-5740","note":"IDS Missing Imagery tab, notified 12/2; Resolved, IDS verified 12/14"},
   {"loc":"Russell Cellular 131754 - Butler, MO","item":"VDS did not make full loop. Will need a re-do.","status":"Resolved","id":"2026-8299","note":"Revisited Wed 12/9 (Tim, west loop); Resolved on the IDS Missing Imagery tab 12/9"},
-  {"loc":"Verizon 92531 - Overland Park, KS","item":"Missed — go back and capture it.","status":"Outstanding","id":"2026-1001","note":"Tim, 12/7 — not on the IDS Feedback tab; IDS has it Paid on INV-000054"},
+  {"loc":"Verizon 92531 - Overland Park, KS","item":"Missed — go back and capture it.","status":"Resolved","id":"2026-1001","note":"Tim, 12/7 — not on the IDS Feedback tab; IDS has it Paid on INV-000054. Re-shot 12/11 (a new full scan on the Completed tab); VDS Resolved on Missing Imagery, IDS verified 12/15"},
   {"loc":"Victra 99241 - Junction City, KS","item":"Missed — go back and capture it.","status":"Outstanding","id":"2026-1224","note":"Tim, 12/7 — not on the IDS Feedback tab; IDS has it Invoiced on INV-000150"},
   {"loc":"Verizon 74652 - Wichita, KS","item":"Missed — go back and capture it.","status":"Outstanding","id":"2026-1225","note":"Tim, 12/7 — not on the IDS Feedback tab; IDS has it Paid on INV-000082"}
 ]};
@@ -4997,6 +4999,15 @@ function migrate(){
     S.punch=S.punch||{}; FIVE.forEach(id=>{ if(BY[id])S.punch[id]=(BY[id].pl||[]).map(()=>true) });
     const cur=S.days[S.active];
     (S.days||[]).forEach(d=>{ if(!d||!Array.isArray(d.ids)||!d.date||d.date<='2026-12-09')return; const n=d.ids.length; d.ids=d.ids.filter(id=>!FIVE.includes(id)); if(n&&!d.ids.length)emptied.add(d) });
+    if(emptied.size){ S.days=S.days.filter(d=>!emptied.has(d)); if(!S.days.length)S.days.push(blankDay(''));
+      const i=cur?S.days.indexOf(cur):-1; S.active=i>=0?i:Math.max(0,Math.min(S.active||0,S.days.length-1)); S.activeDate=(S.days[S.active]&&S.days[S.active].date)||'' } }
+  // 12/21, Tim: "check ssot — we cleared most of these sites" / "Clear five, push live". The IDS Missing Imagery tab (read 12/21) has these five Resolved and
+  // IDS-verified: Target 1757 (12/13), Old Navy 6708 (12/17, BOH panels emailed 12/18), Kwik Shop 350711 (roof), Kearney 127965 (12/14) and Overland Park 92531 (VDS, 12/15;
+  // a new full scan 12/11 is on the Completed tab). Non-billable: each stays on its invoice. Punch lists done; they leave every plan day after 12/18 that still holds them.
+  if(!S.mig.ids1221){ S.mig.ids1221=1; const FIVE=IDS_CLEAR_1221, emptied=new Set();
+    S.punch=S.punch||{}; FIVE.forEach(id=>{ if(BY[id])S.punch[id]=(BY[id].pl||[]).map(()=>true) });
+    const cur=S.days[S.active];
+    (S.days||[]).forEach(d=>{ if(!d||!Array.isArray(d.ids)||!d.date||d.date<='2026-12-18')return; const n=d.ids.length; d.ids=d.ids.filter(id=>!FIVE.includes(id)); if(n&&!d.ids.length)emptied.add(d) });
     if(emptied.size){ S.days=S.days.filter(d=>!emptied.has(d)); if(!S.days.length)S.days.push(blankDay(''));
       const i=cur?S.days.indexOf(cur):-1; S.active=i>=0?i:Math.max(0,Math.min(S.active||0,S.days.length-1)); S.activeDate=(S.days[S.active]&&S.days[S.active].date)||'' } }
   const before=S.days.length; S.days=S.days.filter(d=>!isGhostDay(d));
