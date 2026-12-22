@@ -1752,6 +1752,15 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(await ev(page, '[S.qbLog["2026-08-25"].mi,S.qbLog["2026-10-29"].mi].join()')).toBe('1001.2,300');
   });
 
+  test('QuickBooks miles: two Tim runs on one date share the day’s total, from the table and from a CSV', async ({ page }) => {
+    const two = [['a', ['2026-8571', '2026-0785']], ['b', ['2026-5487', '2026-4326']]].map(([id, ids]) => day({ id, date: '2026-10-28', ids, locked: { at: 1, by: 'tim' } }));
+    await open(page, state({ days: two }));
+    const sum = () => ev(page, 'JSON.stringify((d=>[d.length,r1(d.reduce((t,x)=>t+x.miles,0)),d.every(x=>x.src==="qb"&&x.miles>0)])(drivenDays().filter(x=>x.date==="2026-10-28"&&x.driver==="tim")))');
+    expect(await sum()).toBe('[2,183.8,true]');
+    await ev(page, 'qbApply(qbCompare("Date,Type,Distance\\n2026-10-28,BUSINESS,100\\n").rows)');
+    expect(await sum(), 'the total the comparison showed').toBe('[2,100,true]');
+  });
+
   test('QuickBooks CSV: other date styles and a title line read; a file without the columns is refused and nothing changes', async ({ page }) => {
     await open(page, state());
     const by = (t: string) => ev(page, 'JSON.stringify(Object.entries(qbTrips(' + JSON.stringify(t) + ').by).map(([d,b])=>[d,b.mi]))');

@@ -3836,7 +3836,7 @@ function drivenDays(){
     if(startKey==='home'&&endKey==='home'){ if(d.ids.length>2)d.day.ids=d.ids=autoOrder(d.day); return }
     const end=endKey.startsWith('job:')?endKey.slice(4):null;
     d.day.ids=d.ids=walk(placeLL(startKey),d.ids.filter(id=>id!==end)).concat(end?[end]:[]) });
-  return days.map(d=>{
+  const out=days.map(d=>{
     const s=simulate(Object.assign({},d.day,{allLive:true}));
     const mates=new Set(); if(d.day.crew&&CREW[d.day.crew])mates.add(d.day.crew);
     d.ids.forEach(id=>{const l=lockOf(id); if(l&&l.with&&CREW[l.with])mates.add(l.with)});
@@ -3848,6 +3848,14 @@ function drivenDays(){
     const lm=csv||own||(tim?(QB_MILES[d.date]||0):0), logged=lm>0, src=!logged?'est':!tim?'count':book&&Math.abs(lm-book)<1?'qb':'typed', hrs=Math.max(0,isFinite(s.span)?s.span:(s.end||0)-(d.day.startTime||8));
     return {date:d.date,day:d.day,ids:d.ids,miles:logged?lm:s.miles,est:s.miles,logged,src,hrs,mates,driver:driverOf(d.day)};
   });
+  // QuickBooks has one total per date. Two Tim runs on a date share it, by the map's miles for each — each taking the whole total would count it twice.
+  // A number typed on one of them that is not the log's stands, unless a CSV was applied to the date.
+  const byDay={}; out.forEach(d=>{ if(d.driver==='tim')(byDay[d.date]=byDay[d.date]||[]).push(d) });
+  Object.entries(byDay).forEach(([date,rs])=>{ if(rs.length<2)return;
+    const csv=(S.qbLog&&S.qbLog[date]&&S.qbLog[date].mi)||0, total=csv||QB_MILES[date]||0;
+    if(!(total>0)||(!csv&&rs.some(d=>d.src!=='qb')))return;
+    const est=rs.reduce((t,d)=>t+d.est,0); rs.forEach(d=>{ d.miles=est>0?total*d.est/est:total/rs.length; d.logged=true; d.src='qb' }) });
+  return out;
 }
 function driveMap(days){
   if(!days.length)return '';
