@@ -38,7 +38,7 @@ const MIG = {
   cameron0915: 1, lincoln0925: 1, notshot98172: 1, shoot98172: 1, notsun98172: 1, notshot4049: 1,
   plan1007: 1, vehicle1007: 1, run1008: 1, run1013: 1, run1016: 1, run1020: 1,
   pastruns0926: 12, logmi0926: 1, logmi1006: 1, manhattan0910: 1, manhattan0909: 1, planlock0923: 1, sheetdates1003: 1, sync1021: 1, stl1027: 1, stl1029: 2,
-  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1, back1224: 1, cody1209run: 1, west1209: 1, shot1211: 1, inv157dates: 1, ids1221: 1, ks1215: 1,
+  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1, back1224: 1, cody1209run: 1, west1209: 1, shot1211: 1, inv157dates: 1, ids1221: 1, ks1215: 1, cody1210home: 1,
 };
 const migBut = (...skip: string[]) => Object.fromEntries(Object.entries(MIG).filter(([k]) => !skip.includes(k)));
 
@@ -1907,6 +1907,20 @@ test.describe('Cody’s STL to Cape run 12/9 – 12/11', () => {
     ['2026-12-10', 'cody', 'own', true, 'job:2026-8161', 'job:2026-8272', D2],
     ['2026-12-11', 'cody', 'own', true, 'job:2026-8272', 'home', D3]]);
 
+  test('done a day early (12/22): Thursday 12/10 ends at home with all four, the empty Friday goes, and the run still pays $650', async ({ page }) => {
+    await morning(page);
+    const p1 = [day({ id: 'dp1', date: '2026-12-09', ids: D1 }), day({ id: 'dp2', date: '2026-12-10', ids: D2 }), day({ id: 'dp3', date: '2026-12-11', ids: D3 })];
+    await open(page, state({ days: p1, active: 0, activeDate: '2026-12-09', mig: migBut('cody1209run', 'cody1210home') }));
+    expect(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date>="2026-12-09"&&d.date<="2026-12-11").map(d=>[d.date,driverOf(d),d.startKey,d.endKey,d.ids.concat(d.retired||[]).sort()]))'))
+      .toBe(JSON.stringify([['2026-12-09', 'cody', 'home', 'job:2026-8161', [...D1].sort()], ['2026-12-10', 'cody', 'job:2026-8161', 'home', [...D2, ...D3].sort()]]));
+    expect(await ev(page, 'S.days.filter(d=>d.date>="2026-12-09"&&d.date<="2026-12-10").reduce((t,d)=>t+coPayOf(d),0)'), '250 + 400: Friday’s 150 rides Thursday').toBe(650);
+    // the drive: no Friday on the road, and Thursday runs Perryville, Cape, Dexter, Poplar Bluff, then home
+    await page.clock.setFixedTime(new Date('2026-12-22T16:00:00Z')); await page.reload();
+    expect(await ev(page, 'drivenDays().some(d=>d.date==="2026-12-11"&&d.driver==="cody")')).toBe(false);
+    expect(await ev(page, 'JSON.stringify(drivenDays().filter(d=>d.date==="2026-12-10").map(d=>[d.driver,d.ids]))')).toBe(JSON.stringify([['cody', ['2026-5855', '2026-8272', '2026-5804', '2026-8820']]]));
+    expect(await ev(page, 'JSON.stringify([S.mig.cody1210home,S.days.filter(d=>d.date==="2026-12-11").length])'), 'a second boot changes nothing').toBe('[1,0]');
+  });
+
   test('Tim’s Priority 1 days become three locked Cody days, in the email’s order, and the Ozarks Saturday stays Tim’s', async ({ page }) => {
     await morning(page);
     const p1 = [
@@ -1919,7 +1933,8 @@ test.describe('Cody’s STL to Cape run 12/9 – 12/11', () => {
     expect(await ev(page, 'S.days.some(d=>["dp1","dp2","dp3"].includes(d.id))'), 'Tim’s three days are gone').toBe(false);
     expect(await ev(page, 'JSON.stringify([driverOf(S.days.find(d=>d.id==="dsat")),S.days.find(d=>d.id==="dsat").ids.length])')).toBe('["tim",3]');
     expect(await ev(page, 'JSON.stringify(' + JSON.stringify([...D1, ...D2, ...D3]) + '.map(i=>[PLANNED(i),!!RETIRED[i]]))'), 'shot since 12/11: off the run sheet, so none is PLANNED any more').toBe(JSON.stringify(Array(9).fill([false, true])));
-    expect(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date>="2026-12-09"&&d.date<="2026-12-11").map(d=>coPayOf(d)))'), '$150 a day + $100 a room night').toBe('[250,250,150]');
+    // $150 a day + $100 a room night, $650 for the run; since 12/22 Thursday carries the Friday Tim pays anyway (cody1210home drops the empty Friday)
+    expect(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date>="2026-12-09"&&d.date<="2026-12-10").map(d=>coPayOf(d)))')).toBe('[250,400]');
     expect(await ev(page, 'S.mig.cody1209run')).toBe(1);
     await page.reload();
     expect(await ev(page, three), 'a second boot does not run it again').toBe(WANT);
