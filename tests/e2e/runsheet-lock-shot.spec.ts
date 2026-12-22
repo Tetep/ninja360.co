@@ -1670,13 +1670,97 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   });
 
   test('QuickBooks import lands on Tim’s day, never on Cody’s plan for the same date', async ({ page }) => {
-    const cody = day({ id: 'dcody', date: '2026-10-14', driver: 'cody', vehicle: 'own', ids: [LEBANON] });   // Cody’s plan comes FIRST in the list
-    const tim = day({ id: 'dtim', date: '2026-10-14', ids: [BOLIVAR] });
+    const cody = day({ id: 'dcody', date: '2026-10-14', driver: 'cody', vehicle: 'own', ids: [LEBANON], locked: { at: 1, by: 'tim' } });   // Cody’s plan comes FIRST in the list
+    const tim = day({ id: 'dtim', date: '2026-10-14', ids: [BOLIVAR], locked: { at: 1, by: 'tim' } });
     await open(page, state({ days: [cody, tim] }));
-    const r = JSON.parse(await ev(page, 'JSON.stringify(qbMileage("Date,Type,Trip Purpose,Distance\\n2026-10-14,BUSINESS,x,50.04\\n2026-10-14,UNREVIEWED,y,10\\n2026-10-14,PERSONAL,z,9\\n",true))'));
-    expect(r.days).toBe(1);
+    const n = await ev(page, 'qbApply(qbCompare("Date,Type,Trip Purpose,Distance\\n2026-10-14,BUSINESS,x,50.04\\n2026-10-14,UNREVIEWED,y,10\\n2026-10-14,PERSONAL,z,9\\n").rows)');
+    expect(n).toBe(1);
     expect(await ev(page, 'S.days.find(x=>x.id==="dtim").logMi')).toBe(60);
     expect(await ev(page, 'S.days.find(x=>x.id==="dcody").logMi'), 'Cody’s plan keeps no QuickBooks number').toBeFalsy();
+  });
+
+  // The 2/5 Kwik Shop job is in the book only for its touch-up. Its old onsite date is not a run; everything else about it stands.
+  test('Score miles: the 2/5 Park City job adds no miles, and keeps its place in the ledger', async ({ page }) => {
+    await open(page, state());
+    expect(await ev(page, 'drivenDays().some(d=>d.date==="2026-02-05")')).toBe(false);
+    expect(await ev(page, 'JSON.stringify([lockOf("2026-0052").d,lockOf("2026-0052").pts,allLocks().some(l=>l.id==="2026-0052")])')).toBe('["2026-02-05",0,true]');
+    // shot on another day, it is a drive like any other
+    await ev(page, 'S.locks["2026-0052"]={d:"2026-12-09",pts:0,by:"tim",at:1}');
+    expect(await ev(page, 'drivenDays().filter(d=>d.ids.includes("2026-0052")).map(d=>d.date).join()')).toBe('2026-12-09');
+  });
+
+  test('Score miles: every day says where its number comes from, and 10/13 is flagged, not changed', async ({ page }) => {
+    await open(page, state({ nav: 'board', days: [
+      day({ id: 'dold', date: '2026-08-11', ids: ['2026-1388', '2026-1752'], logMi: 47, locked: { at: 1, by: 'tim' } }),   // the log’s 47.3, rounded on an old device
+      day({ id: 'dtyped', date: '2026-10-20', ids: ['2026-6557', '2026-8597', '2026-6398'], logMi: 260, locked: { at: 1, by: 'tim' } }),
+      day({ id: 'dcody', date: '2026-10-08', driver: 'cody', vehicle: 'van', ids: ['2026-5952', '2026-5995', '2026-5479'], logMi: 500, locked: { at: 1, by: 'tim' } }),
+    ] }), '#s-board');
+    const src = (date: string) => ev(page, 'drivenDays().filter(d=>d.date==="' + date + '").map(d=>d.driver+":"+d.src).join()');
+    expect(await src('2026-08-11')).toBe('tim:qb');
+    expect(await src('2026-10-28')).toBe('tim:qb');
+    expect(await src('2026-10-12'), 'a travel leg').toBe('tim:qb');
+    expect(await src('2026-10-20')).toBe('tim:typed');
+    expect(await src('2026-10-08')).toBe('cody:count');
+    expect(await src('2026-08-25')).toBe('tim:est');
+    await page.locator('#miDays summary').click();
+    const row = (k: string) => page.locator('#miDays [data-md="' + k + '"]');
+    await expect(row('2026-10-28|tim')).toContainText('QuickBooks');
+    await expect(row('2026-08-25|tim')).toContainText('estimate');
+    await expect(row('2026-10-13|tim')).toContainText('45.1');
+    await expect(row('2026-10-13|tim')).toContainText('Who shot Pratt');
+    // the parts on the player card add up to its total
+    expect(await ev(page, 'JSON.stringify((()=>{const t=drivenDays().filter(d=>d.driver==="tim"),s=srcMiles(t);return Math.abs(Object.values(s).reduce((a,b)=>a+b,0)-t.reduce((a,d)=>a+d.miles,0))<0.001})())')).toBe('true');
+  });
+
+  // Made-up trips. The column names are what we expect of QuickBooks’ export; confirm them against Tim’s real file.
+  const TRIPS = ['Date,Type,Trip Purpose,Distance',
+    '2026-10-27,BUSINESS,"IL, day 1",296.4',          // the same as the app has
+    '2026-10-28,BUSINESS,,150', '2026-10-28,UNREVIEWED,,40.5', '2026-10-28,PERSONAL,,99',   // replaces the log’s 183.8
+    '2026-08-25,BUSINESS,,"1,001.2"',                 // an estimate day
+    '2026-08-27,BUSINESS,,12',                        // far under the map
+    '2026-12-05,BUSINESS,,33',                        // no run in the app
+    'Total,,,1534.1'].join('\n');
+
+  test('QuickBooks CSV: the comparison is shown first and changes nothing; only the ticked days are written', async ({ page }) => {
+    await open(page, state());
+    const snap = () => ev(page, 'JSON.stringify([S.qbLog,S.days,drivenDays().map(d=>[d.date,d.driver,d.miles])])');
+    const keep = () => ev(page, 'JSON.stringify([allLocks().map(l=>[l.id,l.d,l.pts]),J.map(j=>[j.id,j.st,j.inv,j.p])])');
+    const before = await snap(), book = await keep();
+    await page.locator('#fQbCsv').setInputFiles({ name: 'trips.csv', mimeType: 'text/csv', buffer: Buffer.from(TRIPS) });
+    const row = (d: string) => page.locator('#qbCmp tr[data-qd="' + d + '"]');
+    await expect(row('2026-10-27')).toContainText('same');
+    await expect(row('2026-10-28')).toContainText('+6.7');
+    await expect(row('2026-10-28')).toContainText('40.5 unreviewed');
+    await expect(row('2026-10-29')).toContainText('not in the file, stays QuickBooks');
+    await expect(row('2026-08-27')).toContainText('check: map says');
+    await expect(row('2026-08-27').locator('input'), 'a number far off the map starts unticked').not.toBeChecked();
+    await expect(row('2026-12-05')).toContainText('no run in the app');
+    await expect(page.locator('.sheet')).toContainText('1 line had no readable date');
+    expect(await snap(), 'looking changes nothing').toBe(before);
+    await expect(page.locator('#qbUse')).toHaveText('Use QuickBooks for 2 of 3 days');
+    await page.locator('#qbUse').click();
+    const mi = (d: string) => ev(page, 'JSON.stringify(drivenDays().filter(x=>x.date==="' + d + '"&&x.driver==="tim").map(x=>[x.miles,x.src]))');
+    expect(await mi('2026-10-28')).toBe('[[190.5,"qb"]]');
+    expect(await mi('2026-08-25')).toBe('[[1001.2,"qb"]]');
+    expect(await mi('2026-08-27')).toContain('"est"');
+    expect(await mi('2026-12-05'), 'a trip never makes a run').toBe('[]');
+    expect(await keep(), 'points, stops and invoices are untouched').toBe(book);
+    await page.reload();
+    expect(await mi('2026-08-25'), 'it is saved').toBe('[[1001.2,"qb"]]');
+    // the crew copy: the later import of a date wins
+    await ev(page, 'mergeShared({days:S.days,qbLog:{"2026-08-25":{mi:5,at:1},"2026-10-29":{mi:300,at:9}}})');
+    expect(await ev(page, '[S.qbLog["2026-08-25"].mi,S.qbLog["2026-10-29"].mi].join()')).toBe('1001.2,300');
+  });
+
+  test('QuickBooks CSV: other date styles and a title line read; a file without the columns is refused and nothing changes', async ({ page }) => {
+    await open(page, state());
+    const by = (t: string) => ev(page, 'JSON.stringify(Object.entries(qbTrips(' + JSON.stringify(t) + ').by).map(([d,b])=>[d,b.mi]))');
+    expect(await by('Mileage report\r\nIDS, July\r\nTrip date,Trip type,Miles\r\n7/27/2026,Business,76.5 mi\r\n02/30/2026,Business,5\r\n')).toBe('[["2026-07-27",76.5]]');
+    const before = await ev(page, 'JSON.stringify([S.qbLog,S.days])');
+    await page.locator('#fQbCsv').setInputFiles({ name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Distance (km)\n2026-10-27,500\n') });
+    await expect(page.locator('#qbErr')).toContainText('Date, Distance (km)');
+    await expect(page.locator('#qbUse')).toHaveCount(0);
+    expect(await ev(page, 'JSON.stringify([S.qbLog,S.days])')).toBe(before);
   });
 
   test('the Logged miles box says whose number it is: QuickBooks for Tim, Cody’s count for Cody', async ({ page }) => {
