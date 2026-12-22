@@ -1573,7 +1573,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   for (const [what, extra, want] of [
     ['a SHOT tap already on the phone keeps its own day', { locks: { '2026-1237': { d: '2026-12-16', sd: '2026-12-16', pts: 100, by: 'tim', with: '', at: Date.parse('2026-12-16T20:00:00Z') } } }, ['2026-12-16', Date.parse('2026-12-16T20:00:00Z')]],
     ['an un-shot made after Tim said it was shot stands', { unshot: { '2026-1237': { at: Date.parse('2026-12-22T17:00:00Z'), by: 'tim' } } }, null],
-    ['an un-shot made before he said so gives way', { unshot: { '2026-1237': { at: Date.parse('2026-12-18T17:00:00Z'), by: 'tim' } } }, ['2026-12-15', Date.parse('2026-12-18T17:00:00Z') + 1]],
+    ['an un-shot made before he said so gives way', { unshot: { '2026-1237': { at: Date.parse('2026-12-18T17:00:00Z'), by: 'tim' } } }, ['2026-12-15', Date.parse('2026-12-22T16:30:00Z')]],
   ] as [string, Record<string, unknown>, unknown][]) {
     test('Derby (12/22): ' + what, async ({ page }) => {
       await page.clock.setFixedTime(new Date('2026-12-22T18:00:00Z'));
@@ -1581,6 +1581,20 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
       expect(await ev(page, 'JSON.stringify((l=>l&&[l.d,l.at])(lockOf("2026-1237")))')).toBe(JSON.stringify(want));
     });
   }
+
+  test('Derby (12/22): on a crew merge a real SHOT tap beats the lock laid for him, whichever side holds it', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-22T18:00:00Z'));
+    await open(page, state({ days: [day({ date: '2026-12-23', ids: [LEBANON] })], activeDate: '2026-12-23', mig: migBut('shot1222') }));
+    const laid = JSON.parse(await ev(page, 'JSON.stringify(S.locks["2026-1237"])'));
+    const tap = { d: '2026-12-16', sd: '2026-12-16', pts: 100, by: 'tim', with: '', at: Date.parse('2026-12-16T20:00:00Z') };
+    expect(laid.d).toBe('2026-12-15');
+    // this phone holds the laid lock, the crew copy the tap
+    await ev(page, 'mergeShared(' + JSON.stringify({ locks: { '2026-1237': tap } }) + ')');
+    expect(await ev(page, 'S.locks["2026-1237"].d')).toBe('2026-12-16');
+    // and the other way round
+    await ev(page, 'mergeShared(' + JSON.stringify({ locks: { '2026-1237': laid } }) + ')');
+    expect(await ev(page, 'S.locks["2026-1237"].d')).toBe('2026-12-16');
+  });
 
   test('84120 (12/7): the 2nd-capture copy is gone from the book, and a phone that still holds it drops it', async ({ page }) => {
     const X = '2026-1388-2';

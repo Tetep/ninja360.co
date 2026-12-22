@@ -5024,13 +5024,13 @@ function migrate(){
     if(emptied.size){ S.days=S.days.filter(d=>!emptied.has(d)); if(!S.days.length)S.days.push(blankDay(''));
       const i=cur?S.days.indexOf(cur):-1; S.active=i>=0?i:Math.max(0,Math.min(S.active||0,S.days.length-1)); S.activeDate=(S.days[S.active]&&S.days[S.active].date)||'' } }
   // 12/22, Tim: Derby Victra 94596 (SHOT_1222) is SHOT and off the run sheet (RETIRED). The shot1204 rules — an un-shot made after he said so stands — with one difference:
-  // 12/15 is the day he was asked about, not one IDS or an invoice carries, so a SHOT tap already on a phone keeps its own day.
+  // 12/15 is the day he was asked about, not one IDS or an invoice carries, so a real SHOT tap keeps its own day — on this phone, and on the crew copy, where the earliest stamp
+  // wins: this lock is stamped when he said so (12/22), not at the end of 12/15, so it never beats a tap made in the field.
   if(!S.mig.shot1222){ S.mig.shot1222=1; const said=Date.parse('2026-12-22T16:30:00Z');
     S.locks=S.locks||{}; S.unshot=S.unshot||{}; S.by=S.by||{}; S.status=S.status||{};
     SHOT_1222.forEach(([id,date])=>{ const j=BY[id]; if(!j||S.locks[id])return;
       const u=S.unshot[id]; if(u&&(u.at||0)>said)return;
-      const stamp=Date.parse(date+'T23:00:00Z');
-      S.locks[id]={d:date,pts:j.p,by:'tim',with:'',at:u?Math.max(stamp,(u.at||0)+1):stamp,sd:date};
+      S.locks[id]={d:date,pts:j.p,by:'tim',with:'',at:said,sd:date};
       if(!S.by[id])S.by[id]='tim'; if(!S.status[id]||S.status[id]==='todo')S.status[id]='captured' }) }
   const before=S.days.length; S.days=S.days.filter(d=>!isGhostDay(d));
   if(S.days.length!==before&&!S.days.length)S.days.push(blankDay(''));
