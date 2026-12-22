@@ -727,6 +727,9 @@ const SHOT_1211=[
   ['2026-8272','2026-12-10'],   // Cellular Sales 112134 Cape Girardeau, MO
   ['2026-5804','2026-12-10'],   // Victra 117653 Dexter, MO — Thu 12/10, not Fri (Tim, 12/11: shot Thursday; banked 11:54 PM Thu)
   ['2026-8820','2026-12-10']];  // Victra 119821 Poplar Bluff, MO — same
+// 12/22, Tim: Derby is shot (he was asked about Tue 12/15, the day of the Wichita loop on the Calendar). By Tim, 100 pts. IDS still has it open on the Master Sheet with no
+// onsite date (read 12/22), so the IDS tab lists the date to report — the one-time migration shot1222 lays the lock.
+const SHOT_1222=[['2026-1237','2026-12-15']];   // Victra 94596 Derby, KS
 const RETIRED={
   // Junction City Victra 99241 (2026-1224) came off 11/9 as shot; it is back on the run sheet — missed, a red go-back (Tim, 12/8: "I don't see Junction Ks on the map")
   '2026-7983':{d:'2026-11-09',why:'Shot this weekend (Tim, 11/9)',follow:'No VDS uploaded to the assignment (IDS Verizon Feedback tab, read 12/7).'},
@@ -746,6 +749,8 @@ SHOT_1204.forEach(([id,d])=>{ RETIRED[id]={d:'2026-12-04',why:'Shot '+d+' by Tim
   note:IDS_SAYS_CODY.includes(id)?'Onsite 11/19 on INV-000153 and the Completed tab; History follows the invoice (Tim, 12/7).':'Shot '+(+d.slice(5,7))+'/'+(+d.slice(8,10))+' by Tim. IDS has not been told.'} });
 SHOT_1211.forEach(([id,d])=>{ RETIRED[id]={d:'2026-12-11',why:'Shot '+(+d.slice(5,7))+'/'+(+d.slice(8,10))+' by Cody (Tim, 12/11: "All nine shot, bank them")',
   note:'The Completed tab has it: onsite '+d.slice(5,7)+'/'+d.slice(8,10)+'/2026, INV-000157.'} });
+SHOT_1222.forEach(([id,d])=>{ RETIRED[id]={d:'2026-12-22',why:'Shot '+(+d.slice(5,7))+'/'+(+d.slice(8,10))+' by Tim (Tim, 12/22)',
+  note:'The Master Sheet still had it open on 12/22, with no onsite date.'} });
 const J=DATA.jobs.filter(j=>!RETIRED[j.id]), BASE=DATA.base, COL=DATA.columbia;
 const RETIRED_ROWS=DATA.jobs.filter(j=>RETIRED[j.id]);   // the full rows: for the log, the follow-up card and putting a stop back
 const BY={}; DATA.jobs.forEach(j=>BY[j.id]=j);           // a lookup still finds a retired stop: old plans, notes and locks name it
@@ -1411,7 +1416,7 @@ const RUNS=[
  {id:'final-p0',name:'Touch-ups first · Tue 12/8 · Target, Old Navy, Kearney, Independence + Lawrence',sub:'3 touch-ups from the Missing Imagery tab and Lawrence TCC 74630 (billable) · KC metro · Target 1757 must be done',
   days:[
    {date:'2026-12-08',startKey:'home',startTime:8,endKey:'home',crew:null,ids:['2026-3842','2026-9995','2026-5740','2026-6674','2026-0747'],note:'TOUCH-UPS FIRST, plus Independence MO Cellular Sales 98172 (PRIORITY: missing 360s, red pin) and Lawrence TCC 74630 (new, billable) (Tim, 12/7: "much higher priority. The Target must be done"): Target 1757 ceiling 360s, Old Navy 6708 BOH electrical panels and placards, Kearney Next Gen questions and images. Butler rides the west-central day; Kwik Shop Park City the Kansas day.'}]},
- {id:'final-p1',name:'Priority 1 · the Ozarks · Sat 12/12',sub:'3 stops: Lebanon, Springfield, Branson (Lawrence and Derby ride other days) · Cody shot the other nine 12/9–12/11',
+ {id:'final-p1',name:'Priority 1 · the Ozarks · Sat 12/12',sub:'3 stops: Lebanon, Springfield, Branson (Lawrence rides another day) · Cody shot the other nine 12/9–12/11',
   days:[
    {date:'2026-12-12',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-1546','2026-1616','2026-1823'],note:'Priority 1: the Ozarks — Lebanon TCC 99252, Springfield Victra 97909, Branson Victra 97911 (new 12/7, billable). A Saturday: move it to a weekday if you want.'}]},
  // Priority 2: the go-backs and touch-ups owed on the IDS Verizon Feedback and Missing Imagery tabs (read 12/7), by area. Nothing here is billable.
@@ -1419,7 +1424,7 @@ const RUNS=[
   days:[
    {date:'2026-12-14',startKey:'home',startTime:8,endKey:'home',crew:null,ids:['2026-1668','2026-5565','2026-5694','2026-5092'],note:'Priority 2 — KC metro: Kansas City (welcome tower), Overland Park and Olathe (VDS loop), Lawrence (sidewalk sign). (Overland Park Verizon 92531 is done: re-shot 12/11, Resolved on IDS 12/15.)'},
    {date:'2026-12-16',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-5264','2026-8947','2026-5479','2026-5952'],note:'Priority 2 — I-70 and north MO: Marshall (VDS reshoot, aisle fixtures), Columbia (VDS loop), Moberly (interior VDS), Kirksville (VDS inside, aisle fixtures).'},
-   {date:'2026-12-17',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-1224','2026-8317','2026-1225','2026-1237'],note:'Priority 2 — Kansas: Junction City Victra 99241 and Wichita Verizon 74652 (TOUCH-UP: missed, Tim 12/7), Derby Victra 94596 (new, billable), Park City Victra (VDS). (Kwik Shop 350711 is done: roof Resolved on IDS.) McPherson (no VDS uploaded) is on the follow-up card.'}]},
+   {date:'2026-12-17',startKey:'home',startTime:7,endKey:'home',crew:null,ids:['2026-1224','2026-8317','2026-1225'],note:'Priority 2 — Kansas: Junction City Victra 99241 and Wichita Verizon 74652 (TOUCH-UP: missed, Tim 12/7), Park City Victra (VDS). (Kwik Shop 350711 is done: roof Resolved on IDS. Derby Victra 94596 is done: shot 12/15.) McPherson (no VDS uploaded) is on the follow-up card.'}]},
  // The trip as booked and as IDS loaded it: Friday 9/18 to Sunday 9/20, solo, room in
  // Wichita Friday and Saturday nights. Every stop below is confirmed in IDS Capture by
  // Michelle on 9/17, so nothing should be missing at the store.
@@ -5018,6 +5023,15 @@ function migrate(){
     (S.days||[]).forEach(d=>{ if(!d||!Array.isArray(d.ids)||!d.date||d.date<='2026-12-18')return; const n=d.ids.length; d.ids=d.ids.filter(id=>!FIVE.includes(id)); if(n&&!d.ids.length)emptied.add(d) });
     if(emptied.size){ S.days=S.days.filter(d=>!emptied.has(d)); if(!S.days.length)S.days.push(blankDay(''));
       const i=cur?S.days.indexOf(cur):-1; S.active=i>=0?i:Math.max(0,Math.min(S.active||0,S.days.length-1)); S.activeDate=(S.days[S.active]&&S.days[S.active].date)||'' } }
+  // 12/22, Tim: Derby Victra 94596 (SHOT_1222) is SHOT and off the run sheet (RETIRED). The shot1204 rules — an un-shot made after he said so stands — with one difference:
+  // 12/15 is the day he was asked about, not one IDS or an invoice carries, so a SHOT tap already on a phone keeps its own day.
+  if(!S.mig.shot1222){ S.mig.shot1222=1; const said=Date.parse('2026-12-22T16:30:00Z');
+    S.locks=S.locks||{}; S.unshot=S.unshot||{}; S.by=S.by||{}; S.status=S.status||{};
+    SHOT_1222.forEach(([id,date])=>{ const j=BY[id]; if(!j||S.locks[id])return;
+      const u=S.unshot[id]; if(u&&(u.at||0)>said)return;
+      const stamp=Date.parse(date+'T23:00:00Z');
+      S.locks[id]={d:date,pts:j.p,by:'tim',with:'',at:u?Math.max(stamp,(u.at||0)+1):stamp,sd:date};
+      if(!S.by[id])S.by[id]='tim'; if(!S.status[id]||S.status[id]==='todo')S.status[id]='captured' }) }
   const before=S.days.length; S.days=S.days.filter(d=>!isGhostDay(d));
   if(S.days.length!==before&&!S.days.length)S.days.push(blankDay(''));
   fixRun1116();    // the Monday 11/16 plan day for a run IDS has on 11/13 and 11/14

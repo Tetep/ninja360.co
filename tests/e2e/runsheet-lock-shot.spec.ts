@@ -38,7 +38,7 @@ const MIG = {
   cameron0915: 1, lincoln0925: 1, notshot98172: 1, shoot98172: 1, notsun98172: 1, notshot4049: 1,
   plan1007: 1, vehicle1007: 1, run1008: 1, run1013: 1, run1016: 1, run1020: 1,
   pastruns0926: 12, logmi0926: 1, logmi1006: 1, manhattan0910: 1, manhattan0909: 1, planlock0923: 1, sheetdates1003: 1, sync1021: 1, stl1027: 1, stl1029: 2,
-  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1, back1224: 1, cody1209run: 1, west1209: 1, shot1211: 1, inv157dates: 1, ids1221: 1,
+  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1, back1224: 1, cody1209run: 1, west1209: 1, shot1211: 1, inv157dates: 1, ids1221: 1, shot1222: 1,
 };
 const migBut = (...skip: string[]) => Object.fromEntries(Object.entries(MIG).filter(([k]) => !skip.includes(k)));
 
@@ -1125,13 +1125,13 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
 
   test('weekend removal: the ten stops are off the book and the counts, nothing else moved, and the log is on the Plan', async ({ page }) => {
     await open(page, state());
-    expect(await ev(page, 'J.length')).toBe(161);                                 // 161 since 12/21: Tim's 12/11 full scan of 92531 is a new billable stop. 160 since 12/11: Cody’s nine (12/9–12/11) are shot and off the run sheet. 169 since 12/8: Junction City 99241 is back on the run sheet (missed), Highland IL is removed (not doing it). 169 on 12/7 (the 84120 duplicate is gone): Old Navy 6708 and Kwik Shop 350711 joined for their touch-ups. 191 in the book before the weekend's ten; Rolla and Saint Robert (11/30), Sullivan (12/2) and the eleven Tim shot himself (12/4) came off after
-    expect(await ev(page, 'RETIRED_ROWS.length')).toBe(32);                       // Cody’s nine (12/11), Highland IL (removed, Tim 12/8), eight of the ten (Lawrence TCC 74630 is back: never shot, live and billable — Tim, 12/7; Junction City 99241 is back: missed — Tim, 12/8), Rolla, Saint Robert and Sullivan, and the eleven
+    expect(await ev(page, 'J.length')).toBe(160);                                 // 160 since 12/22: Derby is shot and off the run sheet. 161 since 12/21: Tim's 12/11 full scan of 92531 is a new billable stop. 160 since 12/11: Cody’s nine (12/9–12/11) are shot and off the run sheet. 169 since 12/8: Junction City 99241 is back on the run sheet (missed), Highland IL is removed (not doing it). 169 on 12/7 (the 84120 duplicate is gone): Old Navy 6708 and Kwik Shop 350711 joined for their touch-ups. 191 in the book before the weekend's ten; Rolla and Saint Robert (11/30), Sullivan (12/2) and the eleven Tim shot himself (12/4) came off after
+    expect(await ev(page, 'RETIRED_ROWS.length')).toBe(33);                       // Derby (12/22), Cody’s nine (12/11), Highland IL (removed, Tim 12/8), eight of the ten (Lawrence TCC 74630 is back: never shot, live and billable — Tim, 12/7; Junction City 99241 is back: missed — Tim, 12/8), Rolla, Saint Robert and Sullivan, and the eleven
     for (const id of WEEKEND) expect(await ev(page, 'J.some(j=>j.id==="' + id + '")'), id + ' is off the book').toBe(id === '2026-1224');   // Junction City is back (12/8)
     expect(await ev(page, 'J.some(j=>j.id==="' + LAWRENCE_132065 + '")'), 'TCC 132065 Lawrence stays').toBe(true);
     expect(await ev(page, 'J.some(j=>j.id==="' + TOPEKA_RUSSELL + '")'), 'Russell 131502 Topeka stays').toBe(true);
     // 33 stops, 3,300 pts: the book carries the STL run and the weekend banked since the 11/10 sync (the fixture has no field locks, so it read 60 before), and Pratt, which IDS has captured 10/13 (it was the 34th, 3,400 pts)
-    await expect(page.locator('#counters')).toContainText(/LEFT TO SHOOT\s*1,400 pts\s*14 stops/i);   // Cody’s nine are off the run sheet (12/11): the five on INV-000157 are banked, and the fixture has no field locks, so the other four read as neither banked nor left;   // Highland IL removed (12/8);   // was 33 stops, 3,300 pts: Rolla and Saint Robert are shot (11/30), and Sullivan (12/2); the fixture has no field locks, so the eleven Tim shot (12/4) read as neither banked nor left
+    await expect(page.locator('#counters')).toContainText(/LEFT TO SHOOT\s*1,300 pts\s*13 stops/i);   // Derby is off the run sheet (12/22);   // Cody’s nine are off the run sheet (12/11): the five on INV-000157 are banked, and the fixture has no field locks, so the other four read as neither banked nor left;   // Highland IL removed (12/8);   // was 33 stops, 3,300 pts: Rolla and Saint Robert are shot (11/30), and Sullivan (12/2); the fixture has no field locks, so the eleven Tim shot (12/4) read as neither banked nor left
     // the follow-up section: the two that still need work, in Tim's words
     const fu = page.locator('#followUp');
     await expect(fu).toBeVisible();
@@ -1141,9 +1141,9 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await expect(fu).toContainText('Images incomplete');
     // the log: what came off, with the date
     await fu.locator('.rmlog summary').click();
-    await expect(fu.locator('.rmlog .idsrow')).toHaveCount(32);
+    await expect(fu.locator('.rmlog .idsrow')).toHaveCount(33);
     for (const id of WEEKEND.filter(i => i !== '2026-1224')) await expect(fu.locator('.rmlog')).toContainText(id);
-    await expect(fu.locator('.rmlog .idsrow').first()).toContainText('11/9');
+    await expect(fu.locator('.rmlog .idsrow', { hasText: '2026-7375' })).toContainText('11/9');
   });
 
   test('weekend removal: a saved plan that still names a removed stop comes back without it, and a SHOT tap on one still counts', async ({ page }) => {
@@ -1259,8 +1259,8 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   test('the eleven (12/4): off the run sheet, banked as Tim’s shots on the days he shot them, counted once, and in the removal log', async ({ page }) => {
     await noon1204(page);
     await open(page, state({ mig: migBut('shot1204') }));   // shot1204 runs: it is what banks them
-    expect(await ev(page, 'J.length')).toBe(161);   // plus Tim's 12/11 full scan of 92531 (12/21); less Cody’s nine (12/11); 167, plus Old Navy 6708 and Kwik Shop 350711 for their touch-ups, less the 84120 duplicate (12/7), plus Junction City back and less Highland IL (12/8)
-    expect(await ev(page, 'RETIRED_ROWS.length')).toBe(32);   // plus Cody’s nine (12/11); less Junction City, back on the run sheet, plus Highland IL, removed (12/8)
+    expect(await ev(page, 'J.length')).toBe(160);   // less Derby (12/22); plus Tim's 12/11 full scan of 92531 (12/21); less Cody’s nine (12/11); 167, plus Old Navy 6708 and Kwik Shop 350711 for their touch-ups, less the 84120 duplicate (12/7), plus Junction City back and less Highland IL (12/8)
+    expect(await ev(page, 'RETIRED_ROWS.length')).toBe(33);   // plus Derby (12/22); plus Cody’s nine (12/11); less Junction City, back on the run sheet, plus Highland IL, removed (12/8)
     for (const [id, d] of Object.entries(SHOT_DAY)) {
       expect(await ev(page, 'J.some(j=>j.id==="' + id + '")'), id + ' is off the run sheet').toBe(false);
       expect(await ev(page, 'RETIRED_ROWS.some(j=>j.id==="' + id + '")'), id + ' is in the removal table').toBe(true);
@@ -1269,7 +1269,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
       expect(await ev(page, 'ledgerRows().some(j=>j.id==="' + id + '")&&!counters().openJobs.some(j=>j.id==="' + id + '")'), id + ' is banked and counted, not left to shoot').toBe(true);
     }
     // counted once: the fixture's 152 banked and 30 left (no field locks in it) become 163 and 19
-    expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,counters().openJobs.length,counters().openPay])')).toBe('[174,27575,174,14,1400]');   // +1 (12/21): Tim's 12/11 full scan of 92531.   // +5 banked, 9 fewer left (12/11): Cody’s five on INV-000157, and his other four off the run sheet (no field lock in this fixture).   // Highland IL removed (12/8).   // 164 since the 84120 duplicate came out (12/7). 24 left: the five Tim put back live 12/7 (Springfield, Branson, Lebanon, Derby, Lawrence 74630)   // 163 / 26,400 plus Old Navy 6708 (275) and Kwik Shop 350711 (0), in the book since 12/7   // +4 (12/11): Perryville, Cape Girardeau, Dexter and Poplar Bluff are on INV-000157 and the Completed tab, banked by IDS.
+    expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,counters().openJobs.length,counters().openPay])')).toBe('[174,27575,174,13,1300]');   // 13 left (12/22): Derby is off the run sheet (no field lock in this fixture).   // +1 (12/21): Tim's 12/11 full scan of 92531.   // +5 banked, 9 fewer left (12/11): Cody’s five on INV-000157, and his other four off the run sheet (no field lock in this fixture).   // Highland IL removed (12/8).   // 164 since the 84120 duplicate came out (12/7). 24 left: the five Tim put back live 12/7 (Springfield, Branson, Lebanon, Derby, Lawrence 74630)   // 163 / 26,400 plus Old Navy 6708 (275) and Kwik Shop 350711 (0), in the book since 12/7   // +4 (12/11): Perryville, Cape Girardeau, Dexter and Poplar Bluff are on INV-000157 and the Completed tab, banked by IDS.
     // History: the three days
     expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-11-19").map(d=>[d.d,d.n,d.pts]))')).toBe('[["2026-12-11",1,100],["2026-12-10",4,400],["2026-12-09",5,500],["2026-12-03",2,200],["2026-12-02",3,300],["2026-12-01",3,300],["2026-11-30",1,275],["2026-11-19",5,500]]');   // 11/30: Old Navy 6708; 11/19: Rolla, Saint Robert and the three on INV-000153
     // Bolivar Cellular Sales 108862 is not one of the eleven: still on the run sheet, open, left to shoot
@@ -1277,7 +1277,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     // the removal log: each one dated 12/4 with the day it was shot; the three the Completed tab credits to Cody say so
     const fu = page.locator('#followUp');
     await fu.locator('.rmlog summary').click();
-    await expect(fu.locator('.rmlog .idsrow')).toHaveCount(32);
+    await expect(fu.locator('.rmlog .idsrow')).toHaveCount(33);
     const row = (n: string) => fu.locator('.rmlog .idsrow').filter({ hasText: n });
     await expect(row('Russell 106954 - Neosho, MO')).toContainText('12/4');
     await expect(row('Russell 106954 - Neosho, MO')).toContainText('Shot 12/2 by Tim');
@@ -1396,7 +1396,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await page.clock.setFixedTime(new Date('2026-12-07T18:00:00Z'));
     await open(page, state({ mig: migBut('shot1204', 'shot1207', 'inv155dates') }));
     expect(await ev(page, 'JSON.stringify([lockOf("' + BOLIVAR + '").d,lockOf("' + BOLIVAR + '").by,J.some(j=>j.id==="' + BOLIVAR + '"),BY["' + BOLIVAR + '"].inv])')).toBe('["2026-12-02","tim",true,"INV-000155"]');
-    expect(await ev(page, 'counters().openJobs.length'), 'the fixture’s 14 left (Cody’s nine off the run sheet 12/11, Highland IL removed 12/8), less Bolivar CS').toBe(13);
+    expect(await ev(page, 'counters().openJobs.length'), 'the fixture’s 13 left (Derby off the run sheet 12/22, Cody’s nine 12/11, Highland IL removed 12/8), less Bolivar CS').toBe(12);
     // the IDS tab: agreeing days are not asked again; Tim's day against the sheet's is a fix; the three on INV-000153 are a fix, never a new completion
     const fixes = JSON.parse(await ev(page, 'JSON.stringify(datesToReport().filter(l=>IDS_1207.some(r=>r[0]===l.id)).map(l=>[l.id,l.d,(idsSent()[l.id]||{}).d||""]).sort())'));
     expect(fixes, 'the days are INV-000155’s and INV-000153 is left as is (Tim, 12/7): nothing to fix').toEqual([]);
@@ -1426,7 +1426,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
       expect(left, id + ' is shot, not left to shoot').not.toContain(id);
     expect(left).toEqual(expect.arrayContaining(['2026-1546', '2026-1616', '2026-1823']));
     await page.locator('[data-run="final-p2"]').click();
-    expect(await ev(page, 'S.days.filter(d=>d.date>="2026-12-14"&&d.date<="2026-12-17").reduce((t,d)=>t+d.ids.length,0)')).toBe(12);   // less Overland Park 92531 and Kwik Shop 350711, cleared on IDS (12/21);   // less the west-central MO four, done 12/9   // and Derby; less Clay Center (not owed) and Independence MO (moved to the first day as a red priority) — 12/7; plus the three Tim missed
+    expect(await ev(page, 'S.days.filter(d=>d.date>="2026-12-14"&&d.date<="2026-12-17").reduce((t,d)=>t+d.ids.length,0)')).toBe(11);   // less Derby, shot (12/22);   // less Overland Park 92531 and Kwik Shop 350711, cleared on IDS (12/21);   // less the west-central MO four, done 12/9   // and Derby; less Clay Center (not owed) and Independence MO (moved to the first day as a red priority) — 12/7; plus the three Tim missed
     expect(await ev(page, 'S.days.find(d=>d.date==="2026-12-21").ids.join()'), 'a day outside the runs stays as it was').toBe(BOLIVAR);
   });
 
@@ -1443,10 +1443,10 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   test('Junction City (12/8): back on the run sheet — a red pin actually drawn on the map, on the 12/17 day, and a phone that had it set aside gets it back', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-08T15:00:00Z'));
     const X = '2026-1224';
-    await openMap(page, state({ days: [day({ date: '2026-12-17', ids: ['2026-8317', '2026-1237'], retired: [X] }), day({ date: '2026-12-21', ids: [BOLIVAR] })],
+    await openMap(page, state({ days: [day({ date: '2026-12-17', ids: ['2026-8317', LEBANON], retired: [X] }), day({ date: '2026-12-21', ids: [BOLIVAR] })],
       activeDate: '2026-12-21', mig: migBut('back1224') }));
     expect(await ev(page, 'JSON.stringify([J.some(j=>j.id==="' + X + '"),!!RETIRED["' + X + '"],RETIRED_ROWS.some(j=>j.id==="' + X + '")])')).toBe('[true,false,false]');
-    expect(JSON.parse(await ev(page, 'JSON.stringify(S.days.find(d=>d.date==="2026-12-17").ids)')).sort()).toEqual([X, '2026-8317', '2026-1237'].sort());   // back on the day (the route sets the order)
+    expect(JSON.parse(await ev(page, 'JSON.stringify(S.days.find(d=>d.date==="2026-12-17").ids)')).sort()).toEqual([X, '2026-8317', LEBANON].sort());   // back on the day (the route sets the order)
     expect(await ev(page, 'JSON.stringify(S.days.find(d=>d.date==="2026-12-17").retired||[])')).toBe('[]');
     // all three missed stores: a red pin is on the map at each, not just flagged
     for (const id of [X, '2026-1225', '2026-1001']) {
@@ -1503,9 +1503,9 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
   });
 
   test('go-backs (12/14): a go-back still owed costs the drive and the clock on its day, even when IDS has it invoiced; once its list is clear, or it is shot that day, it is banked', async ({ page }) => {
-    const JC = '2026-1224', WICHITA = '2026-1225', DERBY = '2026-1237';   // Junction City and Wichita: missed, invoiced, owed (Tim, 12/7); Derby: open
+    const JC = '2026-1224', WICHITA = '2026-1225';   // Junction City and Wichita: missed, invoiced, owed (Tim, 12/7); Lebanon: open
     const t = '2026-12-17';
-    await open(page, state({ days: [day({ date: t, ids: [JC, WICHITA, DERBY] })], activeDate: t }));
+    await open(page, state({ days: [day({ date: t, ids: [JC, WICHITA, LEBANON] })], activeDate: t }));
     const sim = 'JSON.stringify((s=>[s.live,s.past,Math.round(s.miles)])(simulate(S.days[0])))';
     const all = 'JSON.stringify((s=>[s.live,s.past,Math.round(s.miles)])(simulate(Object.assign({},S.days[0],{allLive:true}))))';
     expect(await ev(page, 'JSON.stringify([shot("' + JC + '"),GOBACK("' + JC + '"),onRoute("' + JC + '",S.days[0])])'), 'banked by IDS, but the go-back is owed').toBe('[true,true,true]');
@@ -1517,7 +1517,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     // Wichita tapped SHOT on this day: banked for the day too
     await ev(page, 'S.locks["' + WICHITA + '"]={d:"' + t + '",pts:100,by:"tim",with:"",at:Date.parse("' + t + 'T20:00:00Z"),sd:"' + t + '"}');
     expect(JSON.parse(await ev(page, sim)).slice(0, 2)).toEqual([1, 2]);
-    expect(await ev(page, 'JSON.stringify(autoOrder(S.days[0]))'), 'what is left leads, the banked follow').toBe(JSON.stringify([DERBY, JC, WICHITA]));
+    expect(await ev(page, 'JSON.stringify(autoOrder(S.days[0]))'), 'what is left leads, the banked follow').toBe(JSON.stringify([LEBANON, JC, WICHITA]));
   });
 
   test('IDS clears (12/21): Target 1757, Old Navy 6708, Kwik Shop 350711, Kearney and Overland Park 92531 are done — no orange or red pin, no drive, off later plan days, still invoiced', async ({ page }) => {
@@ -1550,6 +1550,37 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(await ev(page, 'JSON.stringify(drivenDays().filter(d=>d.date==="2026-12-11").map(d=>[d.driver,d.ids,d.miles<100]))'))
       .toBe('[["tim",["2026-1001-2"],true]]');
   });
+
+  test('Derby (12/22): banked as Tim’s on 12/15, off the run sheet and every plan day, and the IDS tab asks for the date', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-22T18:00:00Z'));
+    const DERBY = '2026-1237';
+    const days = () => [day({ date: '2026-12-23', ids: [LEBANON, DERBY] })];
+    await open(page, state({ days: days(), activeDate: '2026-12-23', mig: migBut('shot1222') }));
+    expect(await ev(page, 'JSON.stringify([J.some(j=>j.id==="2026-1237"),RETIRED_ROWS.some(j=>j.id==="2026-1237"),S.locks["2026-1237"].d,S.locks["2026-1237"].by,S.locks["2026-1237"].pts,S.by["2026-1237"],S.status["2026-1237"]])'))
+      .toBe('[false,true,"2026-12-15","tim",100,"tim","captured"]');
+    // counted once: +1 / +100 on this fixture's 163 / 26,475 (the eleven of 12/4 have no field lock in it), and not left to shoot
+    expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,counters().openJobs.length])')).toBe('[164,26575,13]');
+    expect(await ev(page, 'ledgerRows().filter(j=>j.id==="2026-1237").length')).toBe(1);
+    expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d==="2026-12-15").map(d=>[d.d,d.n,d.pts]))')).toBe('[["2026-12-15",1,100]]');
+    // IDS still has it open with no onsite date: the IDS tab lists it, with no invoice
+    expect(await ev(page, 'JSON.stringify(datesToReport().filter(l=>l.id==="2026-1237").map(l=>[l.d,l.j.inv||""]))')).toBe('[["2026-12-15",""]]');
+    // the plan day keeps only what is left
+    expect(await ev(page, 'JSON.stringify([S.days[0].ids,S.days[0].retired])')).toBe(JSON.stringify([[LEBANON], [DERBY]]));
+    await page.reload();
+    expect(await ev(page, 'JSON.stringify([S.mig.shot1222,S.locks["2026-1237"].d,S.days[0].retired.length])'), 'a second boot changes nothing').toBe('[1,"2026-12-15",1]');
+  });
+
+  for (const [what, extra, want] of [
+    ['a SHOT tap already on the phone keeps its own day', { locks: { '2026-1237': { d: '2026-12-16', sd: '2026-12-16', pts: 100, by: 'tim', with: '', at: Date.parse('2026-12-16T20:00:00Z') } } }, ['2026-12-16', Date.parse('2026-12-16T20:00:00Z')]],
+    ['an un-shot made after Tim said it was shot stands', { unshot: { '2026-1237': { at: Date.parse('2026-12-22T17:00:00Z'), by: 'tim' } } }, null],
+    ['an un-shot made before he said so gives way', { unshot: { '2026-1237': { at: Date.parse('2026-12-18T17:00:00Z'), by: 'tim' } } }, ['2026-12-15', Date.parse('2026-12-18T17:00:00Z') + 1]],
+  ] as [string, Record<string, unknown>, unknown][]) {
+    test('Derby (12/22): ' + what, async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-22T18:00:00Z'));
+      await open(page, state({ days: [day({ date: '2026-12-23', ids: [LEBANON] })], activeDate: '2026-12-23', mig: migBut('shot1222'), ...extra }));
+      expect(await ev(page, 'JSON.stringify((l=>l&&[l.d,l.at])(lockOf("2026-1237")))')).toBe(JSON.stringify(want));
+    });
+  }
 
   test('84120 (12/7): the 2nd-capture copy is gone from the book, and a phone that still holds it drops it', async ({ page }) => {
     const X = '2026-1388-2';
@@ -1593,16 +1624,16 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     }
     // the ledger: Banked (Plan counters), History's points and Score all say the same thing
     expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,allLocks().reduce((t,l)=>t+l.pts,0),counters().openJobs.length])'))
-      .toBe('[174,27575,174,27575,14]');   // +1 / +100 on 12/21: Tim's 12/11 full scan of 92531, Completed on the IDS tab.   // +5 / +500 and 14 left on 12/11: Cody’s five on INV-000157 (12/9) are banked; his other four are off the run sheet with no field lock in this fixture.   // 23 left: Highland IL is removed (12/8).   // −1 on 12/7: the 2nd-capture copy of 84120 (100 pts) is gone — IDS has 84120 once. +2 on 12/7: Old Navy 6708 (INV-000155, 275) and Kwik Shop 350711 (0 pts) joined the book for their touch-ups. 152 / 25,300 / 30 before the eleven Tim shot 12/1–12/3 (12/4): +11 banked, +1,100 pts, 19 left. 149 / 25,000 / 33 before Rolla, Saint Robert and Sullivan (shot 11/18–19, INV-000154 and INV-000153; off the run sheet 11/30 and 12/2); 148 / 24,900 / 34 until Pratt   // +4 / +400 (12/11): the four 12/10 stops are on INV-000157, banked by IDS.
+      .toBe('[174,27575,174,27575,13]');   // 13 left (12/22): Derby is off the run sheet, with no field lock in this fixture.   // +1 / +100 on 12/21: Tim's 12/11 full scan of 92531, Completed on the IDS tab.   // +5 / +500 and 14 left on 12/11: Cody’s five on INV-000157 (12/9) are banked; his other four are off the run sheet with no field lock in this fixture.   // 23 left: Highland IL is removed (12/8).   // −1 on 12/7: the 2nd-capture copy of 84120 (100 pts) is gone — IDS has 84120 once. +2 on 12/7: Old Navy 6708 (INV-000155, 275) and Kwik Shop 350711 (0 pts) joined the book for their touch-ups. 152 / 25,300 / 30 before the eleven Tim shot 12/1–12/3 (12/4): +11 banked, +1,100 pts, 19 left. 149 / 25,000 / 33 before Rolla, Saint Robert and Sullivan (shot 11/18–19, INV-000154 and INV-000153; off the run sheet 11/30 and 12/2); 148 / 24,900 / 34 until Pratt   // +4 / +400 (12/11): the four 12/10 stops are on INV-000157, banked by IDS.
   });
 
-  test('sync 11/10, Pratt, Rolla, Saint Robert, Sullivan and the eleven: Score reads 157 done, 14 left, none on hold, of 171 — the weekend’s eight are done, Pratt is IDS’s from 10/13, Rolla and Saint Robert from 11/19, Sullivan from 11/18, the eleven are Tim’s from 12/1–12/3, and Kirkwood is no longer on hold', async ({ page }) => {
+  test('sync 11/10, Pratt, Rolla, Saint Robert, Sullivan and the eleven: Score reads 161 done, 13 left, none on hold, of 174 — the weekend’s eight are done, Pratt is IDS’s from 10/13, Rolla and Saint Robert from 11/19, Sullivan from 11/18, the eleven are Tim’s from 12/1–12/3, and Kirkwood is no longer on hold', async ({ page }) => {
     await noon1204(page);
     await open(page, state({ nav: 'board', mig: migBut('shot1204') }), '#s-board');
     await expect(page.locator('#vzDone')).toHaveText('161');   // plus Tim's 12/11 full scan of 92531 (12/21); plus Cody’s five on INV-000157 (12/11); less the 84120 duplicate (12/7); 137 on 11/10, plus Pratt (captured 10/13, invoiced 11/14), plus Rolla, Saint Robert and Sullivan (shot 11/18–19, invoiced), plus the eleven Tim shot himself 12/1–12/3 (12/4)   // +4 (12/11): the four 12/10 stops are on INV-000157, banked by IDS.
-    await expect(page.locator('#vzLeft')).toHaveText('14');   // Cody’s nine are off the run sheet (12/11); Highland IL removed (12/8);   // the five on hold are live since 12/7, and Lawrence TCC 74630 is back on the run sheet
+    await expect(page.locator('#vzLeft')).toHaveText('13');   // Derby is off the run sheet (12/22);   // Cody’s nine are off the run sheet (12/11); Highland IL removed (12/8);   // the five on hold are live since 12/7, and Lawrence TCC 74630 is back on the run sheet
     expect(await page.locator('#vzHold').count() ? await page.locator('#vzHold').innerText() : '0').toBe('0');
-    await expect(page.locator('#vzAll')).toHaveText('175');   // plus 92531's 12/11 full scan (12/21); the four Cody shot 12/10 are on INV-000157 (12/11), so IDS banks them even with no field lock; Highland IL removed (12/8)
+    await expect(page.locator('#vzAll')).toHaveText('174');   // less Derby, which has no field lock in this fixture (12/22); plus 92531's 12/11 full scan (12/21); the four Cody shot 12/10 are on INV-000157 (12/11), so IDS banks them even with no field lock; Highland IL removed (12/8)
     expect(await ev(page, 'HOLD(BY["2026-1430"])||counters().heldJobs.some(j=>j.id==="2026-1430")'), 'Kirkwood TCC 74639 was shot 10/29, so it is not on hold').toBe(false);
     // History shows the days the book had missed
     expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-10-29").map(d=>[d.d,d.n,d.pts]))'))
