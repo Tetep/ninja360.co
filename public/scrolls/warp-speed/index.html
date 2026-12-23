@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>`r`n<meta name="robots" content="noindex, nofollow">
+<head>
+<meta name="robots" content="noindex, nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ninja Warp Speed — Blueprint</title>
@@ -60,7 +61,7 @@
   .def{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;color:var(--deep)}
   .dev{font-weight:700}
   /* roles + ip */
-  .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .roles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
   .role{border:1px solid var(--line);border-radius:6px;padding:9px 11px;position:relative;overflow:hidden}
   .role .mark{position:absolute;top:6px;right:6px;width:54px;height:auto;opacity:.9;filter:drop-shadow(0 0 6px rgba(244,121,32,.38)) drop-shadow(0 0 14px rgba(244,121,32,.16)) drop-shadow(0 2px 5px rgba(0,0,0,.15))}
   .role .n{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:14px;color:var(--deep);padding-right:56px}
@@ -73,6 +74,10 @@
   .point{background:var(--charcoal);color:#fff;border-radius:8px;padding:16px 18px;text-align:center;margin-top:16px}
   .point .disp{font-size:19px;font-weight:800;color:#fff}
   .point .disp em{color:var(--orange);font-style:normal}
+  .reset{border:1px solid var(--orange);background:#FFF4EB;border-radius:8px;padding:10px 14px;margin:10px 0 4px;font-size:12.9px}
+  .reset b{color:var(--deep)}
+  .carry.done{color:#2e7d32}.carry.drop{color:var(--dead);}
+  .carry{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11.5px;color:var(--deep);text-transform:uppercase;letter-spacing:.4px;margin-left:6px}
   .footer{font-size:11px;color:#8a847e;margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
   @media(max-width:700px){.tracks,.cols,.roles{grid-template-columns:1fr}.track:first-child{border-right:none;border-bottom:1px solid var(--line)}}
   @media print{@page{margin:9mm}body{font-size:11.5px}.point,.st.human,.visit .top{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -146,6 +151,7 @@
   <div class="wordmark">NINJA-360</div>
   <h1>Ninja Warp Speed</h1>
   <p class="lead">The production pipeline. <b>One client visit → the client deliverable + the show — "Found in KC" <span style="font-weight:400">(we put local businesses on the M.A.P.).</span></b> Automation bolted onto your already-proven Hasan editing system — not a rebuild. The goal: faster to publish than anyone, so you get paid faster.</p>
+  <div class="reset"><b>Reset for January 2027 (Dec 20, 2026).</b> The July sprint stalled over the summer and fall while IDS field runs took the time. Warp Speed came back as the top priority on Nov 18: the editor pipe was run by hand that day, and the Field Ninja SOP (upload before leaving site, one-line tag, two-copy rule) was locked on Nov 30. Gabe is no longer part of the plan, so his items are dropped or handed to the editor. Pavan's automation work starts in January, after his December work on the property platform. Cody joins the crew below. Each July action in Section 12 is marked done, dropped or carried into January.</div>
 
   <img src="/assets/crew/web/crew-tim-emblem-320.webp?v=20260726" alt="Tim — Track 1" class="ws-mark" style="width:80px">
   <h2>1 · The One-Visit Model — Two Tracks, Two Outputs</h2>
@@ -215,7 +221,7 @@
     <tr><td class="dev">Car dash cam</td><td class="def">DEFINE</td><td>Tim — confirm res/framerate usable in edit</td></tr>
     <tr><td class="dev">Interview A/V (studio + location)</td><td class="def">DEFINE</td><td>Gabe — mics, cameras, lighting standard</td></tr>
   </table></div>
-  <div style="font-size:11.8px;color:var(--dead);font-style:italic;margin-top:5px">I won't invent camera settings — the LOCK rows get pulled from your real docs; the DEFINE rows are the Monday-with-Gabe work. Naming + tags get locked at the same time (that's the hinge that makes auto-sort work).</div>
+  <div style="font-size:11.8px;color:var(--dead);font-style:italic;margin-top:5px">I won't invent camera settings — the LOCK rows get pulled from your real docs; the DEFINE rows are the January work with Gabe. Naming + tags get locked at the same time (that's the hinge that makes auto-sort work).</div>
 
   <h2 id="ownership">6 · Ownership — The LLC Holds the IP</h2>
   <div style="background:var(--charcoal);color:#fff;border-radius:8px;padding:13px 16px;margin-bottom:10px">
@@ -225,7 +231,8 @@
   <div class="roles">
     <div class="role"><img src="/assets/crew/web/crew-tim-emblem-320.webp?v=20260726" alt="" class="mark"><div class="n">Tim</div><div class="r"><b>Founder / operator.</b> Shoot SOP + approval gate · Track 1 (drone/360) · captures the Ninja LUT</div></div>
     <div class="role"><img src="/assets/crew/web/crew-gabe-emblem-320.webp?v=20260726" alt="" class="mark"><div class="n">Gabe</div><div class="r"><b>Builds/operates:</b> Ninja Editor · Track 2 (interview/shots) · LUT + nadir + story templates</div></div>
-    <div class="role"><img src="/assets/crew/web/crew-pavan-emblem-320.webp?v=20260726" alt="" class="mark"><div class="n">Pavan</div><div class="r"><b>Builds/operates:</b> automation (extend the script) · folder scaffolding · tags · shoot-wrap form</div></div>
+    <div class="role"><img src="/assets/crew/web/crew-pavan-emblem-320.webp?v=20260726" alt="" class="mark"><div class="n">Pavan</div><div class="r"><b>Builds/operates:</b> automation (extend the script) · folder scaffolding · tags · shoot-wrap form · <b>starts January 2027</b></div></div>
+    <div class="role"><img src="/assets/crew/web/crew-cody-emblem-320.webp?v=20260908" alt="" class="mark"><div class="n">Cody</div><div class="r"><b>Field Ninja:</b> site photography on Track 1 runs · drives the route · second set of hands on the shoot</div></div>
   </div>
   <div class="ip"><b>Coined, brandable, and owned by Ninja-360 Digital Media LLC — IP asset #3:</b> Ninja Warp Speed (the pipeline) · Shedit (the auto first cut) · Ninja Editor (the role) · Nadir preset (branded 360/drone patch). Optional volume tier: Hasan at $80 FPV / $35 standard, 24h.</div>
 
@@ -316,21 +323,21 @@
 
   <h2>11 · Ties to Pay + Sprint</h2>
   <ul>
-    <li><b>Pavan milestone (engine pay · Bucket 2):</b> "Warp Speed live" = script does auto sort/color/nadir/Shedit into 03_EXPORTS, written "done" spec. See <a href="/scrolls/partner-pay" style="color:var(--deep);font-weight:700">Partner Pay</a>.</li>
+    <li><b>Pavan milestone (engine pay · Bucket 2):</b> "Warp Speed live" = script does auto sort/color/nadir/Shedit into 03_EXPORTS, written "done" spec. Work starts January 2027. See <a href="/scrolls/partner-pay" style="color:var(--deep);font-weight:700">Partner Pay</a>.</li>
     <li><b>Gabe (Gate 0):</b> Ninja Editor + Track 2 + LUT/nadir/template design. Pilot fee is Ledger A · engine work is Ledger B.</li>
     <li><b>Speed = paid-faster loop:</b> track shoot-to-publish from day one · beat Hasan's 24h edit SLA end-to-end · publish faster than anyone in KC.</li>
   </ul>
 
-  <h2>12 · Immediate Next Actions</h2>
+  <h2>12 · Next Actions — January 2027</h2>
   <ol style="margin:0 0 12px 20px">
-    <li>Pull SOP Internal v3 + EG America SOW settings into Section 8 (concretize Track 1 shoot spec).</li>
-    <li>Open the "Hasan Pipeline Builder" script — scope existing vs. Warp Speed adds (Pavan).</li>
-    <li>Lock tag taxonomy + capture naming (Tim + Pavan) — the hinge for auto-sort.</li>
-    <li>DEFINE show-layer settings with Gabe (Osmo/phone/dashcam/interview) + the Track 2 interview workflow.</li>
-    <li>Capture the Ninja LUT (Tim → Gabe); Gabe drafts the "Inside [Business]" story template (the Shedit blueprint).</li>
-    <li>Decide one-tier (Gabe) vs two-tier (Gabe + Hasan); confirm Hasan availability.</li>
-    <li>Set shoot-to-publish baseline + target at the Monday sync.</li>
-    <li>Register / trademark under the LLC: "Ninja-360" (+ consider "M.A.P. System" + the coined Warp Speed terms); log handles + assets to the LLC.</li>
+    <li>Pull SOP Internal v3 + EG America SOW settings into Section 8 (concretize Track 1 shoot spec). <i>The field workflow is done: Field Ninja SOP V01, locked Nov 30. Still open: the camera settings rows in Section 8.</i><span class="carry">Partly done · settings carried</span></li>
+    <li>Open the "Hasan Pipeline Builder" script — scope existing vs. Warp Speed adds (Pavan). <i>The pipe was run by hand on Nov 18; the script is still unopened.</i><span class="carry">Carried · Pavan, January</span></li>
+    <li>Lock tag taxonomy + capture naming (Tim + Pavan) — the hinge for auto-sort. <i>In use: file names YYYYMMDD_Town_Business_AssetType_Device_###, the one-line field tag (Nov 30) and the Light/Pick tags (Dec 10). Still open: one convention for both editor jobs and facility shoots, which use the DAM V02 names.</i><span class="carry done">Mostly done · one gap</span></li>
+    <li>DEFINE show-layer settings with Gabe (Osmo/phone/dashcam/interview) + the Track 2 interview workflow. <i>Gabe is out of the plan.</i><span class="carry drop">Dropped</span></li>
+    <li>Capture the Ninja LUT (Tim → Gabe); Gabe drafts the "Inside [Business]" story template (the Shedit blueprint). <i>Gabe is out. The template work moved to the editor (Clean FPV and Sunrise Over templates, Style Guide V01 waiting on Tim). The LUT capture stays with Tim, handed to the editor.</i><span class="carry drop">Dropped as written · LUT to editor</span></li>
+    <li>Decide one-tier (Gabe) vs two-tier (Gabe + Hasan); confirm Hasan availability. <i>Settled by events: Gabe is out and Hasan is the editor. The new question is who joins him after the paid test edit (Faique, Kristiyan).</i><span class="carry drop">Dropped · replaced by the editor test</span></li>
+    <li>Set shoot-to-publish baseline + target at the first January sync.<span class="carry">Carried from July</span></li>
+    <li>Register the trademark under the LLC: file the word mark NINJA 360 (no hyphen, per the Legal Coverage Scroll V02), applicant Ninja-360 Digital Media LLC; consider M.A.P. System and the coined Warp Speed terms after it; log handles + assets to the LLC. <i>Not filed yet.</i><span class="carry">Carried · Tim</span></li>
   </ol>
 
   <div class="point">
@@ -338,7 +345,7 @@
   </div>
 
   <div class="footer">
-    Ninja Warp Speed · Tim Petet · Ninja-360 Digital Media LLC · 2026-07-16 · builds on the field-tested Hasan Editing System · companion to the KPI Gameplan &amp; The Dojo<br>
+    Ninja Warp Speed · Tim Petet · Ninja-360 Digital Media LLC · 2026-07-16 · reset for January 2027 on 2026-12-20 · builds on the field-tested Hasan Editing System · companion to the KPI Gameplan &amp; The Dojo<br>
     Put them on the map · Tell the truth beautifully · Always sharpen the blade<br>
     © 2026 Ninja-360 Digital Media LLC | Kansas City, MO
   </div>
