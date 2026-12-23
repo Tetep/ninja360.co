@@ -921,7 +921,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     for (const [id, date] of IDS9) expect(await ev(page, 'lockOf("' + id + '").d'), id).toBe(date);
     expect(await ev(page, 'Object.values(S.locks).some(l=>l.d==="2026-11-16")')).toBe(false);
     expect(await ev(page, 'S.days.some(d=>d.date==="2026-11-16")')).toBe(false);
-    expect(await ev(page, 'JSON.stringify(historyDays().map(d=>d.d).filter(d=>d>="2026-11-13"))')).toBe('["2026-12-11","2026-12-10","2026-12-09","2026-11-30","2026-11-19","2026-11-18","2026-11-14","2026-11-13"]');   // 12/11: Tim's full scan of 92531 (IDS Completed tab, read 12/21);   // 12/09: Cody’s five on INV-000157 (IDS Completed tab, 12/11);   // 11/30: Old Navy 6708 (in the book since 12/7);   // 11/19: Rolla and Saint Robert, 11/18: Sullivan — banked by IDS, off the run sheet   // 12/10: Perryville, Cape Girardeau, Dexter and Poplar Bluff on INV-000157 (IDS Completed tab, 12/11)
+    expect(await ev(page, 'JSON.stringify(historyDays().map(d=>d.d).filter(d=>d>="2026-11-13"))')).toBe('["2026-12-15","2026-12-11","2026-12-10","2026-12-09","2026-11-30","2026-11-19","2026-11-18","2026-11-14","2026-11-13"]');   // 12/11: Tim's full scan of 92531 (IDS Completed tab, read 12/21);   // 12/09: Cody’s five on INV-000157 (IDS Completed tab, 12/11);   // 11/30: Old Navy 6708 (in the book since 12/7);   // 11/19: Rolla and Saint Robert, 11/18: Sullivan — banked by IDS, off the run sheet   // 12/10: Perryville, Cape Girardeau, Dexter and Poplar Bluff on INV-000157 (IDS Completed tab, 12/11)
   });
 
   test('IDS Master 11/18: a tap on IDS’s day stays (Tim’s tap on Cody’s stop becomes Cody’s), a tap on another day takes IDS’s date, and an un-shot after the shoot day wins', async ({ page }) => {
@@ -1271,7 +1271,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     // counted once: the fixture's 152 banked and 30 left (no field locks in it) become 163 and 19
     expect(await ev(page, 'JSON.stringify([counters().bankedJobs.length,counters().bankedPay,allLocks().length,counters().openJobs.length,counters().openPay])')).toBe('[174,27575,174,13,1300]');   // 13 left (12/22): Derby is off the run sheet (no field lock in this fixture).   // +1 (12/21): Tim's 12/11 full scan of 92531.   // +5 banked, 9 fewer left (12/11): Cody’s five on INV-000157, and his other four off the run sheet (no field lock in this fixture).   // Highland IL removed (12/8).   // 164 since the 84120 duplicate came out (12/7). 24 left: the five Tim put back live 12/7 (Springfield, Branson, Lebanon, Derby, Lawrence 74630)   // 163 / 26,400 plus Old Navy 6708 (275) and Kwik Shop 350711 (0), in the book since 12/7   // +4 (12/11): Perryville, Cape Girardeau, Dexter and Poplar Bluff are on INV-000157 and the Completed tab, banked by IDS.
     // History: the three days
-    expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-11-19").map(d=>[d.d,d.n,d.pts]))')).toBe('[["2026-12-11",1,100],["2026-12-10",4,400],["2026-12-09",5,500],["2026-12-03",2,200],["2026-12-02",3,300],["2026-12-01",3,300],["2026-11-30",1,275],["2026-11-19",5,500]]');   // 11/30: Old Navy 6708; 11/19: Rolla, Saint Robert and the three on INV-000153
+    expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-11-19").map(d=>[d.d,d.n,d.pts]))')).toBe('[["2026-12-15",2,200],["2026-12-11",1,100],["2026-12-10",4,400],["2026-12-09",5,500],["2026-12-03",2,200],["2026-12-02",3,300],["2026-12-01",3,300],["2026-11-30",1,275],["2026-11-19",5,500]]');   // 11/30: Old Navy 6708; 11/19: Rolla, Saint Robert and the three on INV-000153
     // Bolivar Cellular Sales 108862 is not one of the eleven: still on the run sheet, open, left to shoot
     expect(await ev(page, 'J.some(j=>j.id==="' + BOLIVAR + '")&&NEEDSVISIT(BY["' + BOLIVAR + '"])&&!LOCKED("' + BOLIVAR + '")')).toBe(true);
     // the removal log: each one dated 12/4 with the day it was shot; the three the Completed tab credits to Cody say so
@@ -1535,10 +1535,26 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await page.reload();
     expect(await ev(page, 'JSON.stringify([S.mig.ids1221,S.days.find(d=>d.date==="2026-12-22").ids])'), 'a second boot changes nothing').toBe('[1,["2026-1224"]]');
   });
+  test('Kansas 12/15 (12/22): Derby and Lawrence are shot, on INV-000160 and the IDS sheet — banked as IDS’s, off later plan days, one Tim drive day', async ({ page }) => {
+    const KS = ['2026-1237', '2026-0747'];
+    await open(page, state({ days: [day({ date: '2026-12-17', ids: ['2026-1224', '2026-1237'] }), day({ date: '2026-12-23', ids: ['2026-0747'] })],
+      active: 0, activeDate: '2026-12-17', mig: migBut('ks1215') }));
+    expect(await ev(page, 'JSON.stringify(' + JSON.stringify(KS) + '.map(i=>{const j=BY[i],l=lockOf(i);return [j.st,j.dt,j.inv,l.d,!!l.ids,LOCKED(i)]}))'))
+      .toBe(JSON.stringify(KS.map(() => ['Invoiced', '2026-12-15', 'INV-000160', '2026-12-15', true, true])));
+    expect(await ev(page, 'datesToReport().some(l=>["2026-1237","2026-0747"].includes(l.id))'), 'IDS has both: nothing to report').toBe(false);
+    expect(await ev(page, 'counters().openJobs.some(j=>["2026-1237","2026-0747"].includes(j.id))'), 'not left to shoot').toBe(false);
+    // later plan days give them up; a day they empty is dropped
+    expect(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date).map(d=>[d.date,d.ids]))')).toBe('[["2026-12-17",["2026-1224"]]]');
+    expect(await ev(page, 'JSON.stringify(drivenDays().filter(d=>d.date==="2026-12-15").map(d=>[d.driver,d.ids.slice().sort()]))'))
+      .toBe('[["tim",["2026-0747","2026-1237"]]]');
+    await page.reload();
+    expect(await ev(page, 'JSON.stringify([S.mig.ks1215,S.days.filter(d=>d.date).map(d=>d.ids)])'), 'a second boot changes nothing').toBe('[1,[["2026-1224"]]]');
+  });
+
   test('92531 (12/21): Tim’s 12/11 full scan is a new billable stop — banked as IDS’s, 100 pts, its own drive day, apart from the 8/26 shoot', async ({ page }) => {
     await open(page, state());
     expect(await ev(page, 'JSON.stringify((()=>{const j=BY["2026-1001-2"],l=lockOf("2026-1001-2");return [j.st,j.p,j.site,j.inv,l.d,!!l.ids,LOCKED(j.id),GOBACK(j.id)]})())'))
-      .toBe('["Complete",100,"92531","","2026-12-11",true,true,false]');
+      .toBe('["Invoiced",100,"92531","INV-000160","2026-12-11",true,true,false]');
     // the 8/26 shoot is untouched: still its own invoiced row
     expect(await ev(page, 'JSON.stringify([BY["2026-1001"].dt,BY["2026-1001"].inv])')).toBe('["2026-08-26","INV-000054"]');
     // counted once in the ledger and History, and never asked of IDS (the sheet already has it)
@@ -1629,8 +1645,8 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     }
     for (const id of ['2026-6557', '2026-8597', '2026-6398']) expect(await ev(page, 'BY["' + id + '"].inv'), id).toBe('INV-000146');
     expect(await ev(page, 'BY["2026-8597"].hs.includes("INV-000144")'), 'the note on the stop no longer names the voided invoice').toBe(false);
-    // Lawrence TCC 74630 was never shot: live, billable and left to shoot (Tim, 12/7)
-    expect(await ev(page, 'J.some(j=>j.id==="2026-0747")&&!LOCKED("2026-0747")&&counters().openJobs.some(j=>j.id==="2026-0747")')).toBe(true);
+    // Lawrence TCC 74630: back on the run sheet 12/7 (never shot then), shot 12/15 by Tim and on INV-000160 (12/22): banked, not left to shoot
+    expect(await ev(page, 'J.some(j=>j.id==="2026-0747")&&LOCKED("2026-0747")&&!counters().openJobs.some(j=>j.id==="2026-0747")&&BY["2026-0747"].inv==="INV-000160"')).toBe(true);
     // Newton is not on the Completed tab in this fixture: off the run sheet, not banked, not "left to shoot"
     for (const id of ['2026-5976']) {
       expect(await ev(page, 'LOCKED("' + id + '")'), id + ' is not banked').toBe(false);
@@ -1651,7 +1667,7 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     expect(await ev(page, 'HOLD(BY["2026-1430"])||counters().heldJobs.some(j=>j.id==="2026-1430")'), 'Kirkwood TCC 74639 was shot 10/29, so it is not on hold').toBe(false);
     // History shows the days the book had missed
     expect(await ev(page, 'JSON.stringify(historyDays().filter(d=>d.d>="2026-10-29").map(d=>[d.d,d.n,d.pts]))'))
-      .toBe('[["2026-12-11",1,100],["2026-12-10",4,400],["2026-12-09",5,500],["2026-12-03",2,200],["2026-12-02",3,300],["2026-12-01",3,300],["2026-11-30",1,275],["2026-11-19",5,500],["2026-11-18",1,100],["2026-11-07",3,300],["2026-11-06",4,400],["2026-11-04",1,100],["2026-10-29",6,600]]');
+      .toBe('[["2026-12-15",2,200],["2026-12-11",1,100],["2026-12-10",4,400],["2026-12-09",5,500],["2026-12-03",2,200],["2026-12-02",3,300],["2026-12-01",3,300],["2026-11-30",1,275],["2026-11-19",5,500],["2026-11-18",1,100],["2026-11-07",3,300],["2026-11-06",4,400],["2026-11-04",1,100],["2026-10-29",6,600]]');
   });
 
   test('sync 11/10: the IDS tab asks only for what the sheet lacks — INV-000150 on the weekend’s eight, and the Kansas four’s Friday date', async ({ page }) => {
@@ -1936,6 +1952,20 @@ test.describe('Cody’s STL to Cape run 12/9 – 12/11', () => {
     ['2026-12-10', 'cody', 'own', true, 'job:2026-8161', 'job:2026-8272', D2],
     ['2026-12-11', 'cody', 'own', true, 'job:2026-8272', 'home', D3]]);
 
+  test('done a day early (12/22): Thursday 12/10 ends at home with all four, the empty Friday goes, and the run still pays $650', async ({ page }) => {
+    await morning(page);
+    const p1 = [day({ id: 'dp1', date: '2026-12-09', ids: D1 }), day({ id: 'dp2', date: '2026-12-10', ids: D2 }), day({ id: 'dp3', date: '2026-12-11', ids: D3 })];
+    await open(page, state({ days: p1, active: 0, activeDate: '2026-12-09', mig: migBut('cody1209run', 'cody1210home') }));
+    expect(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date>="2026-12-09"&&d.date<="2026-12-11").map(d=>[d.date,driverOf(d),d.startKey,d.endKey,d.ids.concat(d.retired||[]).sort()]))'))
+      .toBe(JSON.stringify([['2026-12-09', 'cody', 'home', 'job:2026-8161', [...D1].sort()], ['2026-12-10', 'cody', 'job:2026-8161', 'home', [...D2, ...D3].sort()]]));
+    expect(await ev(page, 'S.days.filter(d=>d.date>="2026-12-09"&&d.date<="2026-12-10").reduce((t,d)=>t+coPayOf(d),0)'), '250 + 400: Friday’s 150 rides Thursday').toBe(650);
+    // the drive: no Friday on the road, and Thursday runs Perryville, Cape, Dexter, Poplar Bluff, then home
+    await page.clock.setFixedTime(new Date('2026-12-22T16:00:00Z')); await page.reload();
+    expect(await ev(page, 'drivenDays().some(d=>d.date==="2026-12-11"&&d.driver==="cody")')).toBe(false);
+    expect(await ev(page, 'JSON.stringify(drivenDays().filter(d=>d.date==="2026-12-10").map(d=>[d.driver,d.ids]))')).toBe(JSON.stringify([['cody', ['2026-5855', '2026-8272', '2026-5804', '2026-8820']]]));
+    expect(await ev(page, 'JSON.stringify([S.mig.cody1210home,S.days.filter(d=>d.date==="2026-12-11").length])'), 'a second boot changes nothing').toBe('[1,0]');
+  });
+
   test('Tim’s Priority 1 days become three locked Cody days, in the email’s order, and the Ozarks Saturday stays Tim’s', async ({ page }) => {
     await morning(page);
     const p1 = [
@@ -1948,7 +1978,8 @@ test.describe('Cody’s STL to Cape run 12/9 – 12/11', () => {
     expect(await ev(page, 'S.days.some(d=>["dp1","dp2","dp3"].includes(d.id))'), 'Tim’s three days are gone').toBe(false);
     expect(await ev(page, 'JSON.stringify([driverOf(S.days.find(d=>d.id==="dsat")),S.days.find(d=>d.id==="dsat").ids.length])')).toBe('["tim",3]');
     expect(await ev(page, 'JSON.stringify(' + JSON.stringify([...D1, ...D2, ...D3]) + '.map(i=>[PLANNED(i),!!RETIRED[i]]))'), 'shot since 12/11: off the run sheet, so none is PLANNED any more').toBe(JSON.stringify(Array(9).fill([false, true])));
-    expect(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date>="2026-12-09"&&d.date<="2026-12-11").map(d=>coPayOf(d)))'), '$150 a day + $100 a room night').toBe('[250,250,150]');
+    // $150 a day + $100 a room night, $650 for the run; since 12/22 Thursday carries the Friday Tim pays anyway (cody1210home drops the empty Friday)
+    expect(await ev(page, 'JSON.stringify(S.days.filter(d=>d.date>="2026-12-09"&&d.date<="2026-12-10").map(d=>coPayOf(d)))')).toBe('[250,400]');
     expect(await ev(page, 'S.mig.cody1209run')).toBe(1);
     await page.reload();
     expect(await ev(page, three), 'a second boot does not run it again').toBe(WANT);
