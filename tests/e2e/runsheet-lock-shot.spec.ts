@@ -38,7 +38,7 @@ const MIG = {
   cameron0915: 1, lincoln0925: 1, notshot98172: 1, shoot98172: 1, notsun98172: 1, notshot4049: 1,
   plan1007: 1, vehicle1007: 1, run1008: 1, run1013: 1, run1016: 1, run1020: 1,
   pastruns0926: 12, logmi0926: 1, logmi1006: 1, manhattan0910: 1, manhattan0909: 1, planlock0923: 1, sheetdates1003: 1, sync1021: 1, stl1027: 1, stl1029: 2,
-  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1, back1224: 1, cody1209run: 1, west1209: 1, shot1211: 1, inv157dates: 1, ids1221: 1, shot1222: 1,
+  newton1107: 1, ovn1106: 1, ovn1110: 1, qb1110: 1, sheetsync1110: 1, cody1116: 1, cody1116b: 1, ids1118: 1, cody1118plan: 1, rm1130: 1, rm1202: 1, shot1204: 1, shot1207: 1, inv155dates: 1, loaded1207: 1, dup84120: 1, back1224: 1, cody1209run: 1, west1209: 1, shot1211: 1, inv157dates: 1, ids1221: 1, ks1215: 1, cody1210home: 1, shot1222: 1,
 };
 const migBut = (...skip: string[]) => Object.fromEntries(Object.entries(MIG).filter(([k]) => !skip.includes(k)));
 

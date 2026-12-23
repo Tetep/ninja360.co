@@ -5029,6 +5029,24 @@ function migrate(){
     (S.days||[]).forEach(d=>{ if(!d||!Array.isArray(d.ids)||!d.date||d.date<='2026-12-18')return; const n=d.ids.length; d.ids=d.ids.filter(id=>!FIVE.includes(id)); if(n&&!d.ids.length)emptied.add(d) });
     if(emptied.size){ S.days=S.days.filter(d=>!emptied.has(d)); if(!S.days.length)S.days.push(blankDay(''));
       const i=cur?S.days.indexOf(cur):-1; S.active=i>=0?i:Math.max(0,Math.min(S.active||0,S.days.length-1)); S.activeDate=(S.days[S.active]&&S.days[S.active].date)||'' } }
+  // 12/22, Tim: "10 is the date. He got done a day early. No stops on 11." Cody's run ended Thu 12/10 at home: the Friday 12/11 day of CODY_1209
+  // drove nothing. His empty Friday goes (what it set aside follows to Thursday), and Thursday ends at home instead of a room in Cape.
+  if(!S.mig.cody1210home){ S.mig.cody1210home=1; const cur=S.days[S.active];
+    const cody=dt=>(S.days||[]).find(d=>d&&d.date===dt&&driverOf(d)==='cody'), thu=cody('2026-12-10'), fri=cody('2026-12-11');
+    if(fri&&!(fri.ids||[]).some(id=>J.some(j=>j.id===id))){
+      if(thu){ thu.retired=(thu.retired||[]).concat((fri.retired||[]).concat(fri.ids||[]).filter(id=>!(thu.retired||[]).includes(id)&&!thu.ids.includes(id))) }
+      S.days=S.days.filter(d=>d!==fri); if(!S.days.length)S.days.push(blankDay(''));
+      const i=cur?S.days.indexOf(cur):-1; S.active=i>=0?i:Math.max(0,Math.min(S.active||0,S.days.length-1)); S.activeDate=(S.days[S.active]&&S.days[S.active].date)||'' }
+    // Thursday's stops in the run's order (Potosi … Cape, then Dexter and Poplar Bluff) — the drive follows it
+    if(thu){ const ord=CODY_1209.flatMap(p=>p.ids), at=id=>{const k=ord.indexOf(id);return k<0?99:k}, by=(x,y)=>at(x)-at(y);
+      const all=(thu.ids||[]).concat((thu.retired||[]).filter(id=>!(thu.ids||[]).includes(id))).sort(by);
+      thu.ids=all.filter(id=>!RETIRED[id]); thu.retired=all.filter(id=>RETIRED[id]) }
+    if(thu&&thu.endKey!=='home'){ thu.endKey='home'; thu.note='Cody · day 2 of 2 · Potosi, Desloge, Farmington, Perryville, Cape Girardeau, Dexter, Poplar Bluff, then home — done a day early (Tim, 12/22).' } }
+  // 12/22: Derby and Lawrence are shot (12/15) and invoiced. They leave every plan day after 12/15 that still holds them; a day they empty is dropped.
+  if(!S.mig.ks1215){ S.mig.ks1215=1; const cur=S.days[S.active], emptied=new Set();
+    (S.days||[]).forEach(d=>{ if(!d||!Array.isArray(d.ids)||!d.date||d.date<='2026-12-15')return; const n=d.ids.length; d.ids=d.ids.filter(id=>!KS_1215.includes(id)); if(n&&!d.ids.length)emptied.add(d) });
+    if(emptied.size){ S.days=S.days.filter(d=>!emptied.has(d)); if(!S.days.length)S.days.push(blankDay(''));
+      const i=cur?S.days.indexOf(cur):-1; S.active=i>=0?i:Math.max(0,Math.min(S.active||0,S.days.length-1)); S.activeDate=(S.days[S.active]&&S.days[S.active].date)||'' } }
   // 12/22, Tim: Derby Victra 94596 (SHOT_1222) is SHOT and off the run sheet (RETIRED). The shot1204 rules — an un-shot made after he said so stands — with one difference:
   // 12/15 is the day he was asked about, not one IDS or an invoice carries, so a real SHOT tap keeps its own day — on this phone, and on the crew copy, where the earliest stamp
   // wins: this lock is stamped when he said so (12/22), not at the end of 12/15, so it never beats a tap made in the field.
