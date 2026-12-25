@@ -571,6 +571,13 @@ a.prim{display:inline-flex;align-items:center;justify-content:center;text-decora
 .achip i{width:14px;height:4px;border-radius:2px;background:var(--c)}
 .achip.on{border-color:var(--c);color:var(--ink);font-weight:700;background:var(--surf)}
 .runpick{display:block;width:100%;max-width:100%;margin:12px 0 10px;padding:11px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--surf2);color:var(--ink);font:600 14px Archivo,-apple-system,sans-serif}
+.mbd{border:1px solid var(--line);border-radius:10px;background:var(--surf);overflow:hidden}
+.mbdr{display:grid;grid-template-columns:46px 1fr auto 66px;gap:8px;align-items:center;padding:7px 11px;font-size:13px;border-top:1px solid var(--line)}
+.mbdr:first-child{border-top:0} .mbdr>b:nth-of-type(2){text-align:right} .mbdr.est>b:nth-of-type(2){color:var(--warn)}
+.mbdc{grid-column:1/-1;color:var(--warn);font-size:12px;line-height:1.4}
+.qbcmp{overflow-x:auto} .qbcmp table{width:100%;border-collapse:collapse;font-size:12.5px} .qbcmp th{text-align:left;font-size:11px;color:var(--ink3)}
+.qbcmp td,.qbcmp th{padding:6px 6px 6px 0;border-top:1px solid var(--line);vertical-align:top} .qbcmp small{display:block;color:var(--ink3);font-size:10.5px}
+.qbcmp input{width:20px;height:20px} .qbcmp tr.check td:last-child{color:var(--warn)} .qbcmp tr.same,.qbcmp tr.keep,.qbcmp tr.norun{color:var(--ink3)}
 .sbmore{margin:14px 0 4px}
 .sbmore>summary{cursor:pointer;list-style:none;border:1px solid var(--line2);border-radius:10px;padding:11px 14px;font-weight:600;font-size:13.5px;color:var(--ink2);background:var(--surf2)}
 .sbmore>summary::-webkit-details-marker{display:none}
@@ -864,7 +871,7 @@ const IDS_LOADED=[
    '2026-5006','2026-5167','2026-5178','2026-5221','2026-5264','2026-5350','2026-5393',
    '2026-5401','2026-5436','2026-5444','2026-5479','2026-5511','2026-5640','2026-5740',
    '2026-5866','2026-6911','2026-6997','2026-7575','2026-7681','2026-8443','2026-8804'];
-let S={days:[],active:0,sv:{},loaded:{},status:{},notes:{},timers:{},punch:{},locks:{},showBanked:false,here:{key:'home',time:8},nav:'plan',activeDate:'',custom:[],places:{},lastRequest:null,evRange:260,chargeAt:{},who:null,by:{},oath:null,mig:{},geo:{},sync:{key:'',v:0,at:0},binds:[],checkin:{},report:{to:'',cc:'',sent:{}},unshot:{},published:{}};
+let S={days:[],active:0,sv:{},loaded:{},status:{},notes:{},timers:{},punch:{},locks:{},showBanked:false,here:{key:'home',time:8},nav:'plan',activeDate:'',custom:[],places:{},lastRequest:null,evRange:260,chargeAt:{},who:null,by:{},oath:null,mig:{},geo:{},sync:{key:'',v:0,at:0},binds:[],checkin:{},report:{to:'',cc:'',sent:{}},unshot:{},published:{},qbLog:{}};
 // On site: an hour is the average for a Verizon stop still to shoot (some go in 30 min — tap the minutes to change one).
 // A stop already shot keeps the time it was booked at, so the runs on record do not move.
 const svDef=j=>(j.ch==='Verizon'&&!j.dt&&!shot(j.id))?1:j.sv;
@@ -1254,6 +1261,14 @@ const FROZEN=new Set(PAST_RUNS.map(r=>r[0]));   // a frozen run's stops ride its
 const QB_MILES={'2026-07-10':16.5,'2026-07-27':76.5,'2026-08-04':116.5,'2026-08-11':47.3,'2026-08-13':78.2,'2026-08-30':194,'2026-09-02':461.6,'2026-09-07':104.5,'2026-09-09':447.5,'2026-09-11':133.2,'2026-09-13':58,'2026-09-16':164,'2026-09-17':610,'2026-09-18':219,'2026-09-20':259.8,'2026-09-24':473.1,'2026-09-25':380.6,'2026-09-30':29.5,'2026-10-02':306.7,'2026-10-07':73.5,'2026-10-13':45.1,'2026-10-15':106.2,'2026-10-16':161.9,'2026-10-17':66,'2026-10-27':296.4,'2026-10-28':183.8,'2026-10-29':305.4,'2026-11-07':365.2};
 // QuickBooks miles on a day nothing was shot: the Springfield trip's drive down (Mon 10/12) and back (Sun 10/18). They are run miles, so they get a line.
 const QB_LEGS={'2026-10-12':{mi:184,from:'home',to:'crane',note:'The drive down to Springfield — QuickBooks.'},'2026-10-18':{mi:203.1,from:'crane',to:'home',note:'The drive back from Springfield — QuickBooks.'}};
+// Work from before the run sheet that is in the book only for its touch-up: id → its old onsite date. It is worth no points, none of the other
+// earlier IDS work (EARLIER) has a drive here, and QB_MILES starts at 7/10, so the old date is not a run. Kwik Shop 350711 added 435 estimated
+// miles on 2/5. A shot dated any other day is still a drive.
+const PRIOR_WORK={'2026-0052':'2026-02-05'};
+// Tim's days where the number is in doubt. Nothing here changes a mile: it is a note beside the day until Tim settles it.
+const MI_CHECK={
+ '2026-10-13':'QuickBooks says 45.1, the map says 969. The map adds Pratt, KS (IDS has it captured 10/13, with no driver on record; it is about 365 miles from Springfield) and starts at home, though the drive down is already on 10/12. Nixa, Ozark and Rogersville alone, from Crane, map at about 61. Who shot Pratt, and when?',
+ '2026-09-30':'QuickBooks’ trips end in Kansas City, KS with no drive home logged, so 29.5 is probably short.'};
 // Who drove a banked day that was never a plan day on a phone. QuickBooks is Tim's car only and has no run of his on either of these days,
 // and Tim has said whose they were (11/10): Topeka (the sheet has it Wed 11/4) was Cody's, and so were the Kansas four on Fri 11/6 — the
 // sheet has those Sun 11/8, which the IDS tab lists as a date to correct. Brandon is not a crew entry in the app, so only the driver is
@@ -2509,7 +2524,7 @@ function renderPlan(){
       ${d.note?`<span class="hint" style="flex-basis:100%;margin:0;color:var(--ink2)">${escHTML(d.note)}</span>`:''}
       ${d.crew?`<div class="fld"><span class="lab" id="lab-pace">Pace</span><select id="fPace" aria-labelledby="lab-pace">${Object.entries(PACE).map(([k,p])=>`<option value="${k}" ${d.pace===k?'selected':''}>${p.label}</option>`).join('')}</select></div>`:''}
       <div class="fld"><span class="lab" id="lab-logmi">Logged miles</span><input id="fLogMi" type="number" inputmode="decimal" min="0" step="1" placeholder="${driverOf(d)==='tim'?'from QuickBooks':escHTML(CREW[driverOf(d)].short)+'’s count'}" value="${d.logMi>0?d.logMi:''}" aria-labelledby="lab-logmi"></div>
-      <div class="fld"><span class="lab" id="lab-qbcsv">QuickBooks trips</span><label class="ghost" style="cursor:pointer;display:inline-block">Import mileage CSV<input id="fQbCsv" type="file" accept=".csv,text/csv" hidden></label></div>
+      <div class="fld"><span class="lab" id="lab-qbcsv">QuickBooks trips</span><label class="ghost" style="cursor:pointer;display:inline-block">Compare mileage CSV<input id="fQbCsv" type="file" accept=".csv,text/csv" hidden></label></div>
       <span class="hint" style="flex-basis:100%;margin:0">Leave home full — home charge is cheap. On the road, buy only enough to land home at 10–20%; under 10% anywhere reads low.</span>
       ${dayLocked(d)?'':'<button class="prim" id="bLock">🔒 LOCK PLAN</button><button class="ghost" id="bAuto">Auto-order</button>'}
       ${dayNotLoaded(d).length?'<button class="ghost" id="bAsk" style="color:var(--accent);border-color:var(--accent)">📮 Ask IDS for '+dayNotLoaded(d).length+'</button>':'<span class="badge v" style="align-self:center">all in app</span>'}
@@ -2605,10 +2620,11 @@ function renderPlan(){
   const fP=$('#fPace'); if(fP)fP.onchange=e=>{d.pace=PACE[e.target.value]?e.target.value:'split'; rebind(d); render(); dirty()};
   const fVh=$('#fVeh'); if(fVh)fVh.onchange=e=>{d.vehicle=VEH[e.target.value]?e.target.value:'ev'; render(); dirty(); toast(VEH[vehOf(d)].label+(isEV(d)?' — battery and chargers on':' — no range limit'))};
   const fDv=$('#fDrv'); if(fDv)fDv.onchange=e=>{d.driver=e.target.value==='tim'||!CREW[e.target.value]?null:e.target.value; render(); dirty(); toast(driverOf(d)==='tim'?'Tim drives':CREW[driverOf(d)].short+' drives this one solo')};
-  const fL=$('#fLogMi'); if(fL)fL.onchange=e=>{const v=parseFloat(e.target.value); d.logMi=v>0?v:0; render(); dirty(); toast(d.logMi?d.logMi+' mi logged for the day':'Back to the road estimate')};
+  const fL=$('#fLogMi'); if(fL)fL.onchange=e=>{const v=parseFloat(e.target.value); d.logMi=v>0?v:0;
+    if(driverOf(d)==='tim'&&S.qbLog&&S.qbLog[d.date])S.qbLog[d.date]={mi:0,at:Date.now()};   // a hand edit after an import is the later word
+    render(); dirty(); toast(d.logMi?d.logMi+' mi logged for the day':'Back to the road estimate')};
   const fQ=$('#fQbCsv'); if(fQ)fQ.onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f)return;
-    const r=qbMileage(await f.text(),true); render(); dirty();
-    toast(r.days?('QuickBooks: '+r.days+' day'+(r.days>1?'s':'')+' updated, '+Math.round(r.mi)+' mi'+(r.skipped?' · '+r.skipped+' trip day'+(r.skipped>1?'s':'')+' with no run':'')):'No business trips found in that file') };
+    const t=await f.text(); e.target.value=''; qbSheet(t) };
   const stAdd=$('#stAdd'); if(stAdd)stAdd.onclick=async()=>{
     stAdd.disabled=true; const msg=$('#stMsg'); if(msg){msg.textContent='Placing on the map…';msg.style.color=''}
     const r=await addWaypoint($('#stName').value,$('#stAddr').value,$('#stCity').value,$('#stSt').value,$('#stMin').value,$('#stLL').value);
@@ -3285,7 +3301,7 @@ function renderHistory(){
         +'<b class="mono hpts">'+fmt(d.pts)+'</b><span class="gbchev">'+(open?'▾':'▸')+'</span>'
       +'</button>'
       +(!open?'':'<div class="hbody">'
-        +(d.runs?d.runs.map(r=>'<div class="hroute mono">'+(d.runs.length>1?escHTML(CREW[r.who].short)+' &middot; ':'')+hhmm(r.start)+'–'+hhmm(r.end)+' &middot; '+Math.round(r.miles)+' mi '+(r.logged?'logged':'est.')+' &middot; '+r.span.toFixed(1)+' h on the road</div>').join(''):'')
+        +(d.runs?d.runs.map(r=>'<div class="hroute mono">'+(d.runs.length>1?escHTML(CREW[r.who].short)+' &middot; ':'')+hhmm(r.start)+'–'+hhmm(r.end)+' &middot; '+Math.round(r.miles)+' mi '+MI_SRC[r.src]+' &middot; '+r.span.toFixed(1)+' h on the road</div>').join(''):'')
         +d.rows.slice().sort((a,b)=>a.j.c<b.j.c?-1:1).map(l=>
           '<div class="hstop"><button class="pjbtn" data-info="'+l.id+'"><b>'+escHTML(l.j.n)+'</b></button>'
           +'<span class="hmeta">'+(l.ids?'<span class="badge a">IDS</span>':'')+(l.by&&CREW[l.by]?' '+escHTML(CREW[l.by].short):'')+'</span>'
@@ -3498,7 +3514,7 @@ function historyDays(){
     dd.ids.forEach(id=>{ const l=lockOf(id); if(!l||l.d===dd.date)return;
       b.n++; b.rows.push({id,j:BY[id],d:dd.date,pts:0,ret:true,with:dd.day.crew||''}); b.cities.add(BY[id].c+', '+BY[id].s); b.states.add(BY[id].s) });
     dd.mates.forEach(x=>b.mates.add(x));
-    (b.runs=b.runs||[]).push({who:dd.driver,n:dd.ids.length,miles:dd.miles,logged:dd.logged,span:dd.hrs,start:dd.day.startTime,end:(dd.day.startTime||8)+dd.hrs});
+    (b.runs=b.runs||[]).push({who:dd.driver,n:dd.ids.length,miles:dd.miles,logged:dd.logged,src:dd.src,span:dd.hrs,start:dd.day.startTime,end:(dd.day.startTime||8)+dd.hrs});
     b.solo=b.runs.length===1&&dd.driver!=='tim'?dd.driver:null;   // one run by Cody alone reads "Cody solo"; two runs read as two
   });
   const days=Object.values(m).sort((a,b)=>{
@@ -3690,25 +3706,88 @@ function renderBoardMore(){
    priced with the same mi() / ROAD factor the planner uses. A day with nothing shot drove nowhere. */
 let BMORE=false, DMAP=false, RUNPICK='', MAPRUN='';   // the points accordion, the map screenshot, the past run he picked, the run lit on the big map: they stay how he left them
 const DRIVE_COL=['#F4801F','#CD040B','#3B82D6','#2C9B6A','#8B2FC9','#C9A227','#6B6058'];
-// QuickBooks mileage export -> each run day's logged miles. Business + unreviewed trips count, PERSONAL never does;
-// a re-import replaces a day's total, so late-syncing trips just correct it. Frozen runs with miles on the record are left alone.
-// QuickBooks is Tim's car only: the total lands on Tim's day, never on Cody's plan for the same date (Cody's miles are typed in).
-function qbMileage(text,apply){
-  const rows=[]; let f=[],q=false,cur='';
+/* QuickBooks mileage trips CSV -> a day-by-day comparison -> only then, the ticked days. Reading the file changes nothing: qbTrips reads it, qbCompare
+   sets it beside the drive, qbSheet shows that, qbApply writes. Business + unreviewed trips count, PERSONAL never does; QuickBooks is Tim's car only,
+   so a number lands on Tim's run and never on Cody's. A re-import replaces a day's total, so late-syncing trips just correct it.
+   The column names are the ones we expect, not ones read off a real export yet: a file without a date, a type and a distance is refused, never guessed at. */
+const QB_COLS={date:['date','tripdate','startdate'],type:['type','triptype','classification'],dist:['distance','miles','distancemiles','distancemi','totalmiles']};
+function csvRows(text){
+  const rows=[]; let f=[],q=false,cur=''; text=text.replace(/^\uFEFF/,'');
   for(let i=0;i<text.length;i++){ const c=text[i];
     if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++} else q=false } else cur+=c }
     else if(c==='"')q=true; else if(c===','){f.push(cur);cur=''}
     else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; f.push(cur);cur=''; if(f.length>1)rows.push(f); f=[] }
     else cur+=c }
   if(cur||f.length){f.push(cur);rows.push(f)}
-  const hd=(rows.shift()||[]).map(x=>x.trim().toLowerCase()), iD=hd.indexOf('date'), iT=hd.indexOf('type'), iM=hd.indexOf('distance');
-  const by={}; if(iD>=0&&iM>=0)rows.forEach(r=>{ const d=(r[iD]||'').trim(), t=(r[iT]||'').trim().toUpperCase(), m=parseFloat(r[iM]);
-    if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&m>0&&t!=='PERSONAL')by[d]=(by[d]||0)+m });
-  let days=0,mi=0,skipped=0;
-  Object.entries(by).forEach(([d,m])=>{ const day=S.days.find(x=>x.date===d&&driverOf(x)==='tim'); if(!day||PAST_RUNS.some(r=>r[0]===d&&r[6])){skipped++;return}
-    if(apply)day.logMi=Math.round(m*10)/10; days++; mi+=m });
-  return {by,days,mi,skipped};
+  return rows;
 }
+function qbDate(v){
+  const t=String(v||'').trim(); let m=/^(\d{4})-(\d{2})-(\d{2})(?!\d)/.exec(t), y,mo,d;
+  if(m){[y,mo,d]=[+m[1],+m[2],+m[3]]}
+  else if((m=/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})(?!\d)/.exec(t))){[y,mo,d]=[m[3].length===2?2000+ +m[3]:+m[3],+m[1],+m[2]]}
+  else return '';
+  const x=new Date(y,mo-1,d,12); return x.getFullYear()===y&&x.getMonth()===mo-1&&x.getDate()===d?ymd(x):'';
+}
+const r1=n=>Math.round(n*10)/10;
+function qbTrips(text){
+  const rows=csvRows(text), key=x=>x.toLowerCase().replace(/[^a-z]/g,''), col=(h,names)=>{for(const n of names){const i=h.indexOf(n); if(i>=0)return i} return -1};
+  let at=-1,iD,iT,iM;   // the header is not always the first line: a report can open with its title
+  for(let i=0;i<Math.min(rows.length,10)&&at<0;i++){ const h=rows[i].map(key); iD=col(h,QB_COLS.date); iT=col(h,QB_COLS.type); iM=col(h,QB_COLS.dist); if(iD>=0&&iT>=0&&iM>=0)at=i }
+  if(at<0)return {error:'This file needs a date, a type (business or personal) and a distance column. Its first line reads: '+((rows[0]||[]).map(x=>x.trim()).join(', ')||'nothing'),by:{},trips:0,bad:0};
+  const by={}; let trips=0,bad=0;
+  rows.slice(at+1).forEach(r=>{ if(!r.some(x=>x.trim()))return;
+    const d=qbDate(r[iD]), m=/^\s*(\d[\d,]*\.?\d*|\.\d+)\s*(mi|miles)?\s*$/i.exec(r[iM]||''), mi=m?parseFloat(m[1].replace(/,/g,'')):NaN, t=(r[iT]||'').trim().toUpperCase();
+    if(!d||!isFinite(mi)){bad++;return}
+    trips++; const b=by[d]=by[d]||{mi:0,unreviewed:0,personal:0,trips:0};
+    if(t==='PERSONAL'){b.personal+=mi;return}
+    b.mi+=mi; b.trips++; if(t!=='BUSINESS')b.unreviewed+=mi });
+  return trips?{by,trips,bad}:{error:'No trips could be read in that file.',by,trips,bad};
+}
+// one row per date: what the drive has now, what the file has, and what would happen. Changes nothing.
+function qbCompare(text){
+  const T=qbTrips(text); if(T.error)return {error:T.error,rows:[],bad:T.bad,trips:0};
+  const app={}; drivenDays().forEach(d=>{ if(d.driver!=='tim')return; const a=app[d.date]=app[d.date]||{mi:0,est:0,n:0,src:d.src}; a.mi+=d.miles; a.est+=d.est; a.n+=d.ids.length });
+  const rows=[...new Set(Object.keys(app).concat(Object.keys(T.by)))].sort().map(date=>{
+    const a=app[date], b=T.by[date], csv=b?r1(b.mi):0, row={date,stops:a?a.n:0,app:a?r1(a.mi):null,src:a?a.src:'',map:a?r1(a.est):null,csv:b&&csv>0?csv:null,
+      unreviewed:b?r1(b.unreviewed):0,personal:b?r1(b.personal):0};
+    row.act=row.csv===null?(a?'keep':'personal'):!a?'norun':a.src==='qb'&&row.csv===row.app?'same':'set';
+    // a log far off the map is a day to look at, not a day to take on trust: it starts unticked
+    row.check=row.act==='set'&&Math.abs(row.csv-row.map)>50&&(row.csv<row.map/2||row.csv>row.map*2);
+    return row }).filter(r=>r.act!=='personal');
+  return {rows,bad:T.bad,trips:T.trips};
+}
+function qbApply(rows){
+  const at=Date.now(); S.qbLog=S.qbLog||{};
+  rows.forEach(r=>{ if(r.act!=='set')return; S.qbLog[r.date]={mi:r.csv,at};
+    const d=S.days.find(x=>x.date===r.date&&driverOf(x)==='tim'); if(d)d.logMi=r.csv });
+  return rows.filter(r=>r.act==='set').length;
+}
+function qbSheet(text){
+  const c=qbCompare(text);
+  if(c.error){ sheet('QuickBooks trips','Nothing was changed.','<p class="hint" id="qbErr">'+escHTML(c.error)+'</p>'); return }
+  const n1=n=>n===null?'—':n.toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1}), sets=c.rows.filter(r=>r.act==='set');
+  const what=r=>r.act==='same'?'same':r.act==='keep'?'not in the file, stays '+MI_SRC[r.src]:r.act==='norun'?'no run in the app, not used'
+    :(r.csv>=r.app?'+':'−')+n1(Math.abs(r1(r.csv-r.app)))+(r.check?' · check: map says '+Math.round(r.map):'');
+  const now=c.rows.reduce((t,r)=>t+(r.app||0),0);
+  sheet('QuickBooks trips, day by day','Nothing changes until you tap Use. Tim’s car only.',
+    '<div class="qbcmp"><table id="qbCmp"><thead><tr><th></th><th>Day</th><th>Now</th><th>File</th><th>Change</th></tr></thead><tbody>'
+    +c.rows.map((r,i)=>'<tr data-qd="'+r.date+'" class="'+r.act+(r.check?' check':'')+'"><td>'+(r.act==='set'?'<input type="checkbox" data-qi="'+i+'"'+(r.check?'':' checked')+' aria-label="Use QuickBooks for '+r.date+'">':'')+'</td>'
+      +'<td class="mono">'+mdSlash(r.date)+'</td><td class="mono">'+n1(r.app)+(r.src?' <small>'+MI_SRC[r.src]+'</small>':'')+'</td>'
+      +'<td class="mono">'+n1(r.csv)+(r.unreviewed>0?' <small>'+n1(r.unreviewed)+' unreviewed</small>':'')+'</td><td>'+what(r)+'</td></tr>').join('')
+    +'</tbody></table></div><div class="hint" id="qbTot" style="margin-top:8px"></div>'
+    +(c.bad?'<div class="hint">'+c.bad+' line'+(c.bad===1?'':'s')+' had no readable date or distance and '+(c.bad===1?'is':'are')+' left out.</div>':'')
+    +'<button class="prim" id="qbUse" style="width:100%">Use</button>',
+    sh=>{ sh.classList.add('tall');
+      const picked=()=>[...sh.querySelectorAll('[data-qi]')].filter(x=>x.checked).map(x=>c.rows[+x.dataset.qi]), use=sh.querySelector('#qbUse');
+      const tot=()=>{ const p=picked(); sh.querySelector('#qbTot').textContent='Tim’s miles: '+n1(r1(now))+' now, '+n1(r1(now+p.reduce((t,r)=>t+r.csv-r.app,0)))+' after.';
+        use.disabled=!p.length; use.textContent=p.length?'Use QuickBooks for '+p.length+' of '+sets.length+' day'+(sets.length===1?'':'s'):'No day to change' };
+      sh.querySelectorAll('[data-qi]').forEach(x=>x.onchange=tot); tot();
+      use.onclick=()=>{ const n=qbApply(picked()); closeSheet(); render(); dirty(); toast('QuickBooks: '+n+' day'+(n===1?'':'s')+' updated') } });
+}
+const mdSlash=k=>+k.slice(5,7)+'/'+ +k.slice(8,10);
+// where a day's miles come from, in words: QuickBooks, typed in by hand, the count Cody gave, or the map's estimate
+const MI_SRC={qb:'QuickBooks',typed:'typed in',count:'Cody’s count',est:'estimate'};
+const srcMiles=days=>{const t={}; days.forEach(d=>{t[d.src]=(t[d.src]||0)+d.miles}); return t};
 function drivenDays(){
   const today=ymd(new Date());
   const plans=S.days.filter(d=>d.date&&d.date<=today).sort((a,b)=>a.date.localeCompare(b.date));
@@ -3719,7 +3798,7 @@ function drivenDays(){
   // nothing lands on a day that has not come yet.
   const byDate={}, add=(date,id)=>{const a=(byDate[date]=byDate[date]||[]); if(!a.includes(id))a.push(id)};
   // a banked stop was driven to on its date — a go-back still owed does not undo the drive (Park City, Salina)
-  ledgerRows().forEach(j=>{ if(j.wp)return; const l=lockOf(j.id); if(l&&l.d&&l.d<=today)add(l.d,j.id) });   // a stop taken off the run sheet was still driven to
+  ledgerRows().forEach(j=>{ if(j.wp)return; const l=lockOf(j.id); if(l&&l.d&&l.d<=today&&PRIOR_WORK[j.id]!==l.d)add(l.d,j.id) });   // a stop taken off the run sheet was still driven to
   const undated={};
   plans.forEach(d=>d.ids.forEach(id=>{ const j=BY[id]; if(!j||j.wp||!shot(id))return; const on=(lockOf(id)||{}).d;
     if(!on)undated[id]=d.date;                        // the last past plan that carried it
@@ -3772,15 +3851,26 @@ function drivenDays(){
     if(startKey==='home'&&endKey==='home'){ if(d.ids.length>2)d.day.ids=d.ids=autoOrder(d.day); return }
     const end=endKey.startsWith('job:')?endKey.slice(4):null;
     d.day.ids=d.ids=walk(placeLL(startKey),d.ids.filter(id=>id!==end)).concat(end?[end]:[]) });
-  return days.map(d=>{
+  const out=days.map(d=>{
     const s=simulate(Object.assign({},d.day,{allLive:true}));
     const mates=new Set(); if(d.day.crew&&CREW[d.day.crew])mates.add(d.day.crew);
     d.ids.forEach(id=>{const l=lockOf(id); if(l&&l.with&&CREW[l.with])mates.add(l.with)});
     // logged miles (QuickBooks for Tim's car, Cody's own count) beat the road estimate; a Tim day with no plan day on this phone reads
     // QuickBooks from QB_MILES; hours are the day as driven, start to finish
-    const lm=d.day.logMi>0?d.day.logMi:(driverOf(d.day)==='tim'?(QB_MILES[d.date]||0):0), logged=lm>0, hrs=Math.max(0,isFinite(s.span)?s.span:(s.end||0)-(d.day.startTime||8));
-    return {date:d.date,day:d.day,ids:d.ids,miles:logged?lm:s.miles,est:s.miles,logged,hrs,mates,driver:driverOf(d.day)};
+    // src says whose number it is. A CSV import wins over the table; a plan day's own number within a mile of the log is the log, rounded.
+    const tim=driverOf(d.day)==='tim', csv=tim&&S.qbLog&&S.qbLog[d.date]&&S.qbLog[d.date].mi>0?S.qbLog[d.date].mi:0, own=d.day.logMi>0?d.day.logMi:0;
+    const book=tim?(csv||QB_MILES[d.date]||(QB_LEGS[d.date]||{}).mi||0):0;
+    const lm=csv||own||(tim?(QB_MILES[d.date]||0):0), logged=lm>0, src=!logged?'est':!tim?'count':book&&Math.abs(lm-book)<1?'qb':'typed', hrs=Math.max(0,isFinite(s.span)?s.span:(s.end||0)-(d.day.startTime||8));
+    return {date:d.date,day:d.day,ids:d.ids,miles:logged?lm:s.miles,est:s.miles,logged,src,hrs,mates,driver:driverOf(d.day)};
   });
+  // QuickBooks has one total per date. Two Tim runs on a date share it, by the map's miles for each — each taking the whole total would count it twice.
+  // A number typed on one of them that is not the log's stands, unless a CSV was applied to the date.
+  const byDay={}; out.forEach(d=>{ if(d.driver==='tim')(byDay[d.date]=byDay[d.date]||[]).push(d) });
+  Object.entries(byDay).forEach(([date,rs])=>{ if(rs.length<2)return;
+    const csv=(S.qbLog&&S.qbLog[date]&&S.qbLog[date].mi)||0, total=csv||QB_MILES[date]||0;
+    if(!(total>0)||(!csv&&rs.some(d=>d.src!=='qb')))return;
+    const est=rs.reduce((t,d)=>t+d.est,0); rs.forEach(d=>{ d.miles=est>0?total*d.est/est:total/rs.length; d.logged=true; d.src='qb' }) });
+  return out;
 }
 function driveMap(days){
   if(!days.length)return '';
@@ -3914,6 +4004,16 @@ function drawShotMap(pins){
   else{ const b=L.latLngBounds(show.map(p=>p.ll).concat([BASE])); SMAP.fitBounds(b,{padding:[22,22],maxZoom:9}) }
   setTimeout(()=>{try{SMAP.invalidateSize()}catch(e){}},0);
 }
+// every run day with its miles and where that number came from: QuickBooks days and estimates side by side, newest first
+let MBD=false;
+function milesByDay(every){
+  const tim=every.filter(d=>d.driver==='tim'), t=srcMiles(tim), nEst=tim.filter(d=>d.src==='est'&&d.miles>=.5).length, nQb=tim.filter(d=>d.src==='qb').length, n1=n=>n.toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
+  return `<details class="sbmore" id="miDays"${MBD?' open':''}><summary>Miles by day</summary>
+    <div class="hint">Tim: ${nQb} days from QuickBooks (${n1(t.qb||0)} mi), ${nEst} still estimates (${n1(t.est||0)} mi). For a tax log, use QuickBooks.</div>
+    <div class="mbd">${every.slice().reverse().map(d=>`<div class="mbdr${d.src==='est'?' est':''}" data-md="${d.date}|${d.driver}"><b class="mono">${mdSlash(d.date)}</b><span>${escHTML(CREW[d.driver].short)} &middot; ${d.ids.length} stop${d.ids.length===1?'':'s'}</span>
+      <span class="badge ${d.src==='est'?'warn':d.src==='qb'?'v':'a'}">${MI_SRC[d.src]}</span><b class="mono">${n1(d.miles)}</b>
+      ${d.driver==='tim'&&MI_CHECK[d.date]?`<small class="mbdc">Check: ${escHTML(MI_CHECK[d.date])}</small>`:''}</div>`).join('')}</div></details>`;
+}
 function renderBoard(){
   const now=new Date(), ws=weekStart(now), A=ymd(ws), B=ymd(addDays(ws,6));
   const every=drivenDays(), driven=every.filter(d=>d.driver==='tim'), week=driven.filter(d=>d.date>=A&&d.date<=B);   // Tim's own drive; a day Cody drove alone rides his card
@@ -3932,6 +4032,7 @@ function renderBoard(){
       <div><div class="pnm">${escHTML(CREW[id].short)} <small>${escHTML(CREW[id].role.split('·').pop().trim())}</small></div>
         <div class="lab">${lab}</div><div class="pv mono">${mi0(all)}</div>
         <div class="pwk"><b class="mono">${runs}</b> run${runs===1?'':'s'} &middot; <b class="mono">${h1(hrs)}</b> hours</div>
+        <div class="pwk" data-src="${id}">${Object.entries(srcMiles(mine)).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<b class="mono">'+mi0(v)+'</b> '+MI_SRC[k]).join(' &middot; ')}</div>
         ${wk.length?`<div class="pwk">this week <b class="mono">${mi0(wkMi)}</b> mi</div>`:''}</div></article>`};
   const fmtD=k=>new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
   const snapMates=new Set(); snap.forEach(d=>d.mates.forEach(m=>snapMates.add(m)));
@@ -3951,14 +4052,15 @@ function renderBoard(){
   const allRuns=runs, pick=runs.find(r=>r.key===RUNPICK);
   runs=runs.filter(r=>r.n>=4||r.miles>=300);   // every run counts toward the miles and the big map; only these get a screenshot: four stops or more, or 300 miles or more
   const dayRows=list=>list.map((d,i)=>`<div><i style="background:${DRIVE_COL[i%DRIVE_COL.length]}"></i>
-        <span><b>${fmtD(d.date)}</b><small>${d.ids.length} stop${d.ids.length===1?'':'s'} &middot; ${h1(d.hrs)} h &middot; ${d.logged?'logged':'est.'}</small></span><b class="mono">${mi0(d.miles)} mi</b></div>`).join('');
+        <span><b>${fmtD(d.date)}</b><small>${d.ids.length} stop${d.ids.length===1?'':'s'} &middot; ${h1(d.hrs)} h &middot; ${MI_SRC[d.src]}</small></span><b class="mono">${mi0(d.miles)} mi</b></div>`).join('');
   $('#s-board').innerHTML=`
     ${verizonTotal()}
     <section class="plyrs">
       ${player('tim','Miles driven',()=>true)}
       ${mates.map(id=>player(id,CREW[id].short+'’s miles',d=>d.mates.has(id)||d.driver===id)).join('')}
     </section>
-    <div class="hint" style="margin:-4px 0 10px;text-align:center">Miles: Tim’s come from his QuickBooks log where it has the day. Cody’s are the count Cody gives, typed in. Anything marked est. is the map’s guess.</div>
+    <div class="hint" style="margin:-4px 0 10px;text-align:center">Miles: Tim’s come from his QuickBooks log where it has the day. Cody’s are the count Cody gives, typed in. Anything marked estimate is the map’s guess, not a mileage record.</div>
+    ${milesByDay(every)}
     ${(()=>{const pins=shotPins(), nv=pins.filter(p=>p.vz).length, no=pins.length-nv;
       return `<section class="card drv" id="shotCard">
       <div class="drvh"><span class="lab">Everywhere I&rsquo;ve shot &middot; ${pins.length} accounts</span></div>
@@ -3975,7 +4077,7 @@ function renderBoard(){
       <div class="drvh"><span class="lab">The drive &middot; ${week.length?'this week':fmtD(snap[0].date)}${[...snapMates].some(m=>!OFF_BOARD.has(m))?' &middot; with '+[...snapMates].filter(m=>!OFF_BOARD.has(m)).map(m=>CREW[m].short).join(' &amp; '):''}</span>
         <span class="drvt"><b class="mono">${mi0(sum(snap))}</b> mi</span></div>
       <div class="drvdays">${snap.map((d,i)=>`<div><i style="background:${DRIVE_COL[i%DRIVE_COL.length]}"></i>
-        <span><b>${fmtD(d.date)}</b><small>${d.ids.length} stop${d.ids.length===1?'':'s'} &middot; ${h1(d.hrs)} h &middot; ${d.logged?'logged':'est.'}</small></span><b class="mono">${mi0(d.miles)} mi</b></div>`).join('')}</div>
+        <span><b>${fmtD(d.date)}</b><small>${d.ids.length} stop${d.ids.length===1?'':'s'} &middot; ${h1(d.hrs)} h &middot; ${MI_SRC[d.src]}</small></span><b class="mono">${mi0(d.miles)} mi</b></div>`).join('')}</div>
       <details class="sbmore" id="dmapWrap"${DMAP?' open':''}><summary>&#128247; Screenshot</summary>${driveMap(snap)}</details>
     </section>`:`<div class="card empty">No drive yet &mdash; shoot a stop and it shows up here.</div>`}
     ${runs.length?`<select class="runpick" id="runPick" aria-label="Past runs"><option value="">Past runs &mdash; 4+ stops or 300+ miles</option>${runs.map(r=>`<option value="${r.key}"${r.key===RUNPICK?' selected':''}>${escHTML(r.name)} &middot; ${r.span} &middot; ${mi0(r.miles)} mi</option>`).join('')}</select>`:''}
@@ -3986,6 +4088,7 @@ function renderBoard(){
       <div class="drvdays">${dayRows(pick.days)}</div>
     </section>`:''}
     <details class="sbmore" id="sbMoreWrap"${BMORE?' open':''}><summary>Points &amp; job list</summary><div id="sbMore"></div></details>`;
+  $('#miDays').ontoggle=e=>{MBD=e.target.open};
   $('#sbMoreWrap').ontoggle=e=>{BMORE=e.target.open};
   const rp=$('#runPick'); if(rp)rp.onchange=e=>{RUNPICK=e.target.value; render(); const c=$('#runCard'); if(c)c.scrollIntoView({behavior:'smooth',block:'start'})};
   const dm=$('#dmapWrap'); if(dm)dm.ontoggle=e=>{DMAP=e.target.open};
@@ -4296,14 +4399,14 @@ const LSKEY='ninja360-runsheet-v2';
    Locks are facts with a person and a time on them, so a merge unions them; an un-shot is a fact
    too (S.unshot), and on each stop the later of the two wins. Everything else is last-write-wins,
    and a write that would clobber somebody else's is refused by the server and merged here first. */
-const SHARED=['days','sv','loaded','status','notes','timers','punch','locks','custom','places','chargeAt','by','geo','evRange','lastRequest','mig','binds','checkin','report','unshot','published','oct'];
+const SHARED=['days','sv','loaded','status','notes','timers','punch','locks','custom','places','chargeAt','by','geo','evRange','lastRequest','mig','binds','checkin','report','unshot','published','oct','qbLog'];
 const syncOn=()=>!!(S.sync&&S.sync.key&&S.sync.key.length>=8);
 const takeShared=s=>{const o={}; SHARED.forEach(k=>{if(s[k]!==undefined)o[k]=s[k]}); return o};
 function mergeShared(remote){
   if(!remote||typeof remote!=='object')return false;
   const mine=S.locks||{}, theirs=remote.locks||{};
   const myBinds=Array.isArray(S.binds)?S.binds:[];
-  const mySent=(S.report&&S.report.sent)||{}, myUn=S.unshot||{}, myPub=S.published||{};
+  const mySent=(S.report&&S.report.sent)||{}, myUn=S.unshot||{}, myPub=S.published||{}, myQb=S.qbLog||{};
   const myDev=(S.devices&&typeof S.devices==='object'&&!Array.isArray(S.devices))?S.devices:{};   // taken before the crew copy overwrites S, like the rest
   const myPlans=new Map((Array.isArray(S.days)?S.days:[]).filter(d=>d&&d.date&&(d.locked||d.unlocked)).map(d=>[d.date+'|'+driverOf(d),{locked:d.locked||null,unlocked:d.unlocked||null}]));
   SHARED.forEach(k=>{if(remote[k]!==undefined)S[k]=remote[k]});
@@ -4332,6 +4435,9 @@ function mergeShared(remote){
   // a GO LIVE receipt is a fact with a time on it — the later publish of a day wins, whichever device did it
   S.published=(S.published&&typeof S.published==='object'&&!Array.isArray(S.published))?S.published:{};
   Object.entries(myPub).forEach(([dt,p])=>{const t=S.published[dt]; if(p&&(!t||(p.at||0)>(t.at||0)))S.published[dt]=p});
+  // QuickBooks miles from a CSV: per date the later import (or the later hand edit, which clears it) wins
+  S.qbLog=(S.qbLog&&typeof S.qbLog==='object'&&!Array.isArray(S.qbLog))?S.qbLog:{};
+  Object.entries(myQb).forEach(([dt,q])=>{const t=S.qbLog[dt]; if(q&&(!t||(q.at||0)>(t.at||0)))S.qbLog[dt]=q});
   // the device register: every device the crew copy has seen, the latest sighting of each wins
   S.devices=(S.devices&&typeof S.devices==='object'&&!Array.isArray(S.devices))?S.devices:{};
   Object.entries(myDev).forEach(([id,v])=>{const t=S.devices[id]; if(v&&(!t||(v.last||0)>(t.last||0)))S.devices[id]=v});
@@ -4525,6 +4631,7 @@ function mergeState(j){
     :{to:'',cc:'',sent:{}};   // who the IDS update goes to, which onsite dates they have already been told, and whether the first-run seed has been laid
   S.unshot=(j.unshot&&typeof j.unshot==='object'&&!Array.isArray(j.unshot))?j.unshot:{};   // un-shot tombstones — {at,by} per stop
   S.published=(j.published&&typeof j.published==='object'&&!Array.isArray(j.published))?j.published:{};   // GO LIVE receipts, per day
+  S.qbLog=(j.qbLog&&typeof j.qbLog==='object'&&!Array.isArray(j.qbLog))?j.qbLog:{};   // QuickBooks miles applied from a CSV — {mi,at} per date
   S.devices=(j.devices&&typeof j.devices==='object'&&!Array.isArray(j.devices))?j.devices:{};   // Tim's devices by id — name, last seen, sessions
   // Tue Sep 15 — Cameron with Gabe (TSC 2805, TCC 111911, Chillicothe on the way home). Once.
   S.sync=(j.sync&&typeof j.sync==='object'&&!Array.isArray(j.sync))?j.sync:{key:'',v:0,at:0};   // crew sync: key is per device, never shared state
