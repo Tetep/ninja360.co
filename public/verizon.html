@@ -1267,7 +1267,7 @@ const QB_LEGS={'2026-10-12':{mi:184,from:'home',to:'crane',note:'The drive down 
 const PRIOR_WORK={'2026-0052':'2026-02-05'};
 // Tim's days where the number is in doubt. Nothing here changes a mile: it is a note beside the day until Tim settles it.
 const MI_CHECK={
- '2026-10-13':'QuickBooks says 45.1, the map says 969. The map adds Pratt, KS (IDS has it captured 10/13, with no driver on record; it is about 365 miles from Springfield) and starts at home, though the drive down is already on 10/12. Nixa, Ozark and Rogersville alone, from Crane, map at about 61. Who shot Pratt, and when?',
+ '2026-10-13':'QuickBooks says 45.1, the map says 969. Tim shot Pratt, KS that day (Tim, 12/25), about 365 miles from Springfield, so 45.1 is missing that drive. The map is too high as well: it starts at home, and the drive down is already on 10/12. The miles stay at 45.1 until there is a record of the Pratt drive.',
  '2026-09-30':'QuickBooks’ trips end in Kansas City, KS with no drive home logged, so 29.5 is probably short.'};
 // Who drove a banked day that was never a plan day on a phone. QuickBooks is Tim's car only and has no run of his on either of these days,
 // and Tim has said whose they were (11/10): Topeka (the sheet has it Wed 11/4) was Cody's, and so were the Kansas four on Fri 11/6 — the
@@ -1277,7 +1277,8 @@ const DRIVER_ON={'2026-11-04':'cody','2026-11-06':'cody','2026-11-13':'cody','20
 // The same, for a stop whose driver differs from the rest of its date. Sat 11/7 had two runs: Tim's three in the Ozarks, and Cody's Wellington and
 // Winfield (IDS Master, read 11/18: shot 11/07 by Cody, Theta card GPS). Without it the drive would lump all five into one Tim day.
 // Fri 12/11: Tim's own full scan of 92531 in Overland Park (IDS Completed tab, read 12/21). Cody's Dexter and Poplar Bluff were Thu 12/10 (Tim, 12/11), so they never share its day.
-const RAN_BY={'2026-7702':'cody','2026-8145':'cody','2026-1001-2':'tim'};
+// Tue 10/13: Pratt was Tim's (Tim, 12/25), not part of Cody's Kansas run that day.
+const RAN_BY={'2026-7702':'cody','2026-8145':'cody','2026-1001-2':'tim','2026-6638':'tim'};
 // What the IDS Master Sheet's Completed tab carried for these stops when it was read on 11/10: [onsite date, invoice, ids]. The IDS tab
 // asks only for what the sheet does not have, so the sync seeds this as "already told" (sheetsync1110). The weekend's eight have no
 // invoice on the sheet yet; the Kansas four are 11/08 there where Tim says Friday 11/6.

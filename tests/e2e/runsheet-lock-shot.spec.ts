@@ -1766,7 +1766,8 @@ test.describe('run sheet — lock the plan, then shoot the stop', () => {
     await expect(row('2026-10-28|tim')).toContainText('QuickBooks');
     await expect(row('2026-08-25|tim')).toContainText('estimate');
     await expect(row('2026-10-13|tim')).toContainText('45.1');
-    await expect(row('2026-10-13|tim')).toContainText('Who shot Pratt');
+    await expect(row('2026-10-13|tim')).toContainText('Tim shot Pratt, KS that day');
+    expect(await ev(page, 'JSON.stringify([RAN_BY["2026-6638"],drivenDays().filter(d=>d.ids.includes("2026-6638")).map(d=>[d.date,d.driver,d.miles])])'), 'the driver is on record and the miles are not touched').toBe('["tim",[["2026-10-13","tim",45.1]]]');
     // the parts on the player card add up to its total
     expect(await ev(page, 'JSON.stringify((()=>{const t=drivenDays().filter(d=>d.driver==="tim"),s=srcMiles(t);return Math.abs(Object.values(s).reduce((a,b)=>a+b,0)-t.reduce((a,d)=>a+d.miles,0))<0.001})())')).toBe('true');
   });
