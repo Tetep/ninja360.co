@@ -98,18 +98,6 @@ table {
   transition: opacity var(--dur-fast) var(--ease-out), letter-spacing var(--dur-med) var(--ease-out);
 }
 .bar .wm:hover { opacity: 0.88; letter-spacing: 3px; }
-/* Price Desk button — stays in view on phones, outside the collapsed menu */
-.bar .bar-btn {
-  display: inline-flex; align-items: center; flex: 0 0 auto;
-  min-height: 30px; padding: 0 12px;
-  background: var(--orange); color: #1F1F1F;
-  border-radius: var(--r-md);
-  font-family: var(--font-display);
-  font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
-  font-size: 13.5px; white-space: nowrap; text-decoration: none;
-}
-.bar .bar-btn:hover { background: #FF9340; }
-.bar .bar-btn:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 .bar nav { display: flex; gap: 3px; flex-wrap: wrap; margin-left: auto; }
 .bar nav a {
   font-family: var(--font-display);
@@ -440,10 +428,8 @@ h3 { font-size: 17px; font-weight: 700; color: var(--charcoal); margin: 18px 0 7
 
 /* ==== Mobile nav — collapse the 10-link bar into a dropdown ==== */
 @media (max-width: 640px) {
-  .bar { flex-wrap: nowrap; gap: 6px; padding: 9px 12px; }
-  .bar .wm { font-size: 15px; letter-spacing: 1.5px; white-space: nowrap; }
-  .bar .bar-btn { min-height: 44px; margin-left: auto; padding: 0 10px; }
-  .menu-toggle { display: flex; margin-left: 0; }
+  .bar { flex-wrap: nowrap; }
+  .menu-toggle { display: flex; }
 
   .bar nav {
     display: none;
@@ -466,7 +452,4 @@ h3 { font-size: 17px; font-weight: 700; color: var(--charcoal); margin: 18px 0 7
   .bar nav a:last-child { border-bottom: none; }
 
   .back { min-height: 44px; align-items: center; }
-}
-@media (max-width: 340px) {
-  .bar .wm { font-size: 13px; letter-spacing: 0.5px; }
 }
